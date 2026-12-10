@@ -1,0 +1,10 @@
+{
+  "appId": "com.teeslab.film",
+  "appName": "T-Lab Film",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  }
+}
