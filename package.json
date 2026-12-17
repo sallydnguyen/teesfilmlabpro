@@ -1,17 +1,24 @@
 {
   "name": "teesfilmlabpro",
-  "version": "2.4.118",
+  "version": "3.0.0",
   "private": true,
-  "description": "Tee's Film Lab — 35mm & 120 Film Camera + Darkroom PWA / iOS App",
+  "type": "module",
+  "description": "Tee's Lab Pro — a private mobile film camera and photo lab.",
   "scripts": {
+    "dev": "node scripts/dev-server.mjs",
     "build:www": "node scripts/sync-www.mjs",
-    "cap:sync": "npm run build:www && npx cap sync ios"
+    "cap:sync": "npm run build:www && npx cap sync",
+    "cap:add:android": "npx cap add android"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
     "@capacitor/core": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
     "@capacitor/ios": "^7.0.0"
+  },
+  "overrides": {
+    "tar": "8.0.2"
   }
 }

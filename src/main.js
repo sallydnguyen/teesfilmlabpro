@@ -1,0 +1,144 @@
+import { bodies, lenses, films, shutters, apertures, byId, lensesFor } from './catalog.js';
+import { addPhoto, getPhotos, getPhoto, removePhoto, clearPhotos, savePendingHalf, getPendingHalf, clearPendingHalf, readPreferences, writePreferences, updatePhoto } from './storage.js';
+import { developFrame, halfPortrait, joinHalfFrames, rawFrame, canvasBlob, loadImage, blendExposures } from './image-engine.js';
+
+const $=selector=>document.querySelector(selector);
+const els={video:$('#cameraVideo'),viewfinder:$('#viewfinder'),placeholder:$('#cameraPlaceholder'),start:$('#startCameraButton'),body:$('#bodySelect'),lens:$('#lensSelect'),film:$('#filmSelect'),shutter:$('#shutterSelect'),aperture:$('#apertureSelect'),iso:$('#isoSlider'),isoValue:$('#isoValue'),ev:$('#exposureSlider'),evValue:$('#exposureValue'),advanced:$('#advancedPanel'),shutterButton:$('#shutterButton'),wind:$('#windButton'),switchCamera:$('#switchCameraButton'),cameraState:$('#cameraState'),frameMask:$('#frameMask'),gearSummary:$('#gearSummary'),meter:$('#meterPill'),grid:$('#photoGrid'),empty:$('#emptyState'),rollCount:$('#rollCount'),toast:$('#toast'),input:$('#photoInput'),editPreview:$('#editPreview'),guide:$('#guideDialog')};
+const defaults={bodyId:'nikon-fm2',lensId:'nikkor-50-14',filmId:'portra-400',iso:400,shutter:'1/125',aperture:'f/2.8',ev:0,timer:0,dateStamp:true,facing:'environment',sensor:'automatic'};
+const state={...defaults,...readPreferences(),stream:null,roll:[],latestId:null,selectedPhoto:null,adjustments:{exposure:0,warmth:0,fade:0,grain:0},windRequired:false,halfPending:null,multipleFrame:null,multipleExposure:false,dofPreview:false,aeLock:null,cameraFacing:'environment'};
+let toastTimer=0;state.cameraFacing=readPreferences().facing||'environment';let rollUrls=[];let previewURL=null;
+function toast(message){els.toast.textContent=message;els.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2400);}
+function body(){return byId(bodies,state.bodyId)}function film(){return byId(films,state.filmId)}function focalLength(){return Number((lenses.find(x=>x.id===state.lensId)?.name.match(/(\d{2,3})mm/i)||[])[1]||50)}function lensZoom(){return Math.max(1,Math.min(2,focalLength()/28))}
+function persist(){writePreferences({bodyId:state.bodyId,lensId:state.lensId,filmId:state.filmId,iso:state.iso,shutter:state.shutter,aperture:state.aperture,ev:state.ev,timer:state.timer,dateStamp:state.dateStamp,sensor:state.sensor,facing:state.cameraFacing});}
+function optionList(select,items,current,label){select.replaceChildren(...items.map(item=>{const option=document.createElement('option');option.value=item.id||item;option.textContent=label?label(item):item.name;return option;}));select.value=current;}
+function initSelectors(){
+  optionList(els.body,bodies,state.bodyId,item=>item.name);
+  optionList(els.film,films,state.filmId,item=>`${item.name} · ${item.iso}`);
+  optionList(els.shutter,shutters,state.shutter);optionList(els.aperture,apertures,state.aperture);
+  setLensOptions();els.iso.value=state.iso;els.isoValue.textContent=state.iso;els.shutter.value=state.shutter;els.aperture.value=state.aperture;els.ev.value=state.ev;$('#exposureValue').textContent=`${Number(state.ev)>0?'+':''}${Number(state.ev).toFixed(1)} EV`;
+  $('#timerSelect').value=state.timer;$('#dateStampToggle').checked=state.dateStamp;
+  const pending=getPendingHalf();pending.then(row=>{state.halfPending=row||null;if(row){state.windRequired=true;els.wind.classList.add('needs-wind');toast('Half Frame 1 of 2 is waiting in your roll.');}});
+  updateGear();
+}
+function setLensOptions(){const compatible=lensesFor(body());optionList(els.lens,compatible,compatible.some(item=>item.id===state.lensId)?state.lensId:body().lens,item=>item.name);state.lensId=els.lens.value;}
+function updateGear(){const b=body(),l=lenses.find(x=>x.id===state.lensId)||lenses[0],f=film();els.video.style.transform='scale('+lensZoom()+')';els.gearSummary.textContent=`${b.name} · ${l.name.replace(/^(Nikkor|Canon FD|Summicron-M|Zeiss|SMC Pentax|Zuiko|Rokkor|F.Zuiko|Fujinon) /,'')} · ${f.name.replace(/^(Kodak|Fujifilm|Fujicolor|CineStill|Ilford) /,'')}`;els.frameMask.classList.toggle('active',Boolean(b.halfFrame));els.cameraState.textContent=state.stream?(state.halfPending?'HALF FRAME · 2/2 NEXT':'LIVE VIEW'):'CAMERA OFF';els.meter.textContent=`EV ${Number(state.ev)>0?'+':''}${Number(state.ev).toFixed(1)}`;persist();}
+function fillGear(){setLensOptions();els.lens.value=state.lensId;updateGear();}
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(screen=>screen.classList.toggle('active',screen.id===`${name}Screen`));
+  document.querySelectorAll('.nav-button').forEach(button=>button.classList.toggle('active',button.dataset.screen===name));
+  if(name!=='camera')stopCamera();else els.cameraState.textContent='CAMERA OFF';
+  if(name==='lab')renderRoll();
+}
+async function startCamera(){
+  if(state.stream)return;
+  if(!navigator.mediaDevices?.getUserMedia){toast('Camera needs HTTPS or the installed app.');return;}
+  try{
+    state.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:state.cameraFacing},width:{ideal:1920},height:{ideal:1440}}});
+    els.video.srcObject=state.stream;await els.video.play();els.viewfinder.classList.add('is-live');els.cameraState.textContent=state.halfPending?'HALF FRAME · 2/2 NEXT':'LIVE VIEW';
+    const track=state.stream.getVideoTracks()[0];const capabilities=track.getCapabilities?.();
+    if(capabilities?.exposureCompensation){try{await track.applyConstraints({advanced:[{exposureCompensation:Number(state.ev)}]});}catch{}}
+  }catch(error){state.stream=null;toast(error.name==='NotAllowedError'?'Allow camera access in your phone settings.':'Could not open camera. Check that it is not being used by another app.');}
+}
+function stopCamera(){if(state.stream){state.stream.getTracks().forEach(track=>track.stop());state.stream=null;}els.video.pause();els.video.srcObject=null;els.viewfinder.classList.remove('is-live');els.cameraState.textContent='CAMERA OFF';}
+function settings(extra={}){return {film:film(),iso:Number(state.iso),shutter:state.shutter,aperture:state.aperture,ev:state.aeLock??Number(state.ev),dateStamp:state.dateStamp,sensor:state.sensor||'automatic',focalLength:focalLength(),adjust:{...state.adjustments,dateStamp:state.dateStamp,focus:state.dofPreview?Math.max(0,(5.6-Number(state.aperture.slice(2)))*7):0,...extra}};}
+function fileName(photo){const d=new Date(photo.createdAt);return `TeesLab-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${photo.id.slice(-5)}.jpg`;}
+function makePhotoRecord(blob,originalBlob,halfFrame=false){return {id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,blob,originalBlob,createdAt:Date.now(),body:body().name,lens:lenses.find(x=>x.id===state.lensId)?.name||'',film:film().name,iso:Number(state.iso),halfFrame,adjustments:{...state.adjustments}};}
+async function takePhoto(){
+  if(!state.stream){toast('Open the camera first.');return;}
+  if(state.windRequired){toast('Advance the film before the next frame.');return;}
+  const timer=Number($('#timerSelect').value);if(timer){for(let n=timer;n>0;n--){els.cameraState.textContent=`${n}…`;await new Promise(resolve=>setTimeout(resolve,1000));if(!state.stream)return;}}
+  els.shutterButton.disabled=true;
+  try{
+    await playShutterSound(body().sound);
+    const isHalf=body().halfFrame;if(isHalf&&(state.multipleExposure||state.multipleFrame)){toast('Double exposure is not available with Half Frame.');return;}
+    if(isHalf){
+      const pending=await getPendingHalf();
+      if(pending&&(pending.bodyId!==state.bodyId||pending.lensId!==state.lensId||pending.filmId!==state.filmId)){toast('Finish this pair with the same body, lens and film, or cancel it in Advanced.');return;}
+      const raw=rawFrame(els.video,3/4,'portrait',900,lensZoom());const processed=halfPortrait(raw,{...settings(),dateStamp:$('#dateStampToggle').checked});
+      const developedBlob=await canvasBlob(processed),originalFrame=await canvasBlob(raw);
+      if(!pending){await savePendingHalf({blob:developedBlob,originalBlob:originalFrame,createdAt:Date.now(),body:body().name,bodyId:state.bodyId,lens:lenses.find(x=>x.id===state.lensId)?.name||'',lensId:state.lensId,film:film().name,filmId:state.filmId,iso:state.iso,shutter:state.shutter,aperture:state.aperture,ev:state.ev,sensor:state.sensor});state.halfPending=true;toast('Frame 1 saved. Wind the film, then take frame 2.');}
+      else{
+        const left=await loadImage(pending.blob),right=await loadImage(developedBlob),rawLeft=await loadImage(pending.originalBlob),rawRight=await loadImage(originalFrame);
+        const composed=joinHalfFrames(left,right),rawComposed=joinHalfFrames(rawLeft,rawRight);
+        const record=makePhotoRecord(await canvasBlob(composed),await canvasBlob(rawComposed),true);record.body=pending.body;record.lens=pending.lens;record.film=pending.film;record.iso=pending.iso;record.shutter=pending.shutter;record.aperture=pending.aperture;record.ev=pending.ev;record.sensor=pending.sensor;await addPhoto(record);state.latestId=record.id;await clearPendingHalf();state.halfPending=null;toast('Half Frame pair developed and added to your roll.');
+      }
+    }else{
+      if(state.multipleFrame&&(state.multipleFrame.bodyId!==state.bodyId||state.multipleFrame.lensId!==state.lensId||state.multipleFrame.filmId!==state.filmId)){toast('Finish the double exposure with the same body, lens and film, or cancel it.');return;}
+      const raw=rawFrame(els.video,3/2,'landscape',2600,lensZoom());const developed=developFrame(raw,settings());
+      if(state.multipleFrame){
+        const prevRaw=await loadImage(state.multipleFrame.raw),prevDeveloped=await loadImage(state.multipleFrame.developed);
+        const rawPair=blendExposures(prevRaw,raw),developedPair=blendExposures(prevDeveloped,developed);
+        const record=makePhotoRecord(await canvasBlob(developedPair),await canvasBlob(rawPair));await addPhoto(record);state.latestId=record.id;state.multipleFrame=null;state.multipleExposure=false;$('#multipleExposureButton').classList.remove('active');toast('Double exposure developed and added to your roll.');
+      }else if(state.multipleExposure){state.multipleFrame={raw:await canvasBlob(raw),developed:await canvasBlob(developed),bodyId:state.bodyId,lensId:state.lensId,filmId:state.filmId};toast('First exposure held. Wind the film, then take the second.');}
+      else{const record=makePhotoRecord(await canvasBlob(developed),await canvasBlob(raw));await addPhoto(record);state.latestId=record.id;toast('Frame developed and added to your roll.');}
+    }
+    state.windRequired=true;els.wind.classList.add('needs-wind');els.cameraState.textContent=state.halfPending?'WIND · FRAME 2 READY':'WIND FILM';await renderRoll();
+  }catch(error){console.error(error);toast(error.message||'Could not develop this frame.');}
+  finally{els.shutterButton.disabled=false;}
+}
+async function importPhoto(file){
+  if(!file)return;
+  try{const bitmap=await loadImage(file);const raw=rawFrame(bitmap,3/2,'landscape',2600,lensZoom());bitmap.close?.();const developed=developFrame(raw,settings());const record=makePhotoRecord(await canvasBlob(developed),await canvasBlob(raw));record.body='Phone photo';await addPhoto(record);state.latestId=record.id;await renderRoll();switchScreen('lab');toast('Photo added to Film Roll.');}
+  catch(error){toast(error.message||'Could not import this photo.');}
+}
+async function renderRoll(){
+  rollUrls.forEach(url=>URL.revokeObjectURL(url));rollUrls=[];state.roll=await getPhotos();els.rollCount.textContent=`${state.roll.length} ${state.roll.length===1?'photo':'photos'}`;els.empty.hidden=state.roll.length>0;els.grid.replaceChildren();
+  for(const photo of state.roll){const card=document.createElement('article');card.className=`photo-card${photo.halfFrame?' is-half':''}`;card.dataset.id=photo.id;const img=document.createElement('img');const imageUrl=URL.createObjectURL(photo.blob);rollUrls.push(imageUrl);img.src=imageUrl;img.alt=`${photo.film} film frame`;const meta=document.createElement('div');meta.className='photo-meta';const title=document.createElement('strong');title.textContent=photo.halfFrame?'Half Frame pair':photo.film;title.title=`${photo.body} · ISO ${photo.iso}`;const actions=document.createElement('div');actions.className='photo-actions';actions.innerHTML='<button class="edit-photo" type="button">Edit</button><button class="save-photo" type="button">Save</button>';meta.append(title,actions);card.append(img,meta);els.grid.append(card);}
+}
+async function savePhoto(photo){
+  if(!photo)return toast('Take or choose a photo first.');
+  const filename=fileName(photo),plugin=window.Capacitor?.Plugins?.TeesPhotoAlbum;
+  try{
+    if(plugin?.saveToAlbum){const bytes=new Uint8Array(await photo.blob.arrayBuffer());let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));await plugin.saveToAlbum({base64:btoa(binary),albumName:"Tee's Lab Pro",filename});toast("Saved to the Tee's Lab Pro album.");return;}
+    const shareFile=new File([photo.blob],filename,{type:'image/jpeg'});
+    if(navigator.canShare?.({files:[shareFile]})&&navigator.share){await navigator.share({files:[shareFile],title:"Tee's Lab Pro photo"});toast('Choose Save Image in the share sheet.');return;}
+    const url=URL.createObjectURL(photo.blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Photo downloaded. Use your browser to save it to Photos.');
+  }catch(error){if(error.name!=='AbortError')toast(`Could not save photo: ${error.message||'check Photos permission'}`);}
+}
+function openEdit(photo){state.selectedPhoto=photo;state.adjustments={exposure:0,warmth:0,fade:0,grain:0};$('#rollPane').classList.remove('active');$('#rollPane').hidden=true;$('#adjustPane').hidden=false;$('#adjustPane').classList.add('active');document.querySelectorAll('[data-lab-tab]').forEach(b=>b.classList.toggle('active',b.dataset.labTab==='adjust'));previewAdjustment();}
+let previewTimer=0;
+async function previewAdjustment(){clearTimeout(previewTimer);previewTimer=setTimeout(async()=>{if(!state.selectedPhoto)return;try{const bitmap=await loadImage(state.selectedPhoto.originalBlob||state.selectedPhoto.blob);const adj=Object.fromEntries([...document.querySelectorAll('[data-adjust]')].map(input=>[input.dataset.adjust,Number(input.value)]));const canvas=developFrame(bitmap,{...settings(),film:films.find(item=>item.name===state.selectedPhoto.film)||film(),iso:state.selectedPhoto.iso,adjust:{...adj,dateStamp:$('#dateStampToggle').checked}});bitmap.close?.();if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(await canvasBlob(canvas));els.editPreview.replaceChildren(Object.assign(document.createElement('img'),{src:previewURL,alt:'Adjusted film photo preview'}));}catch{els.editPreview.textContent='Could not preview this frame.';}},100);}
+async function applyAdjustment(){if(!state.selectedPhoto)return toast('Select a photo from your roll first.');try{const bitmap=await loadImage(state.selectedPhoto.originalBlob||state.selectedPhoto.blob);const adj=Object.fromEntries([...document.querySelectorAll('[data-adjust]')].map(input=>[input.dataset.adjust,Number(input.value)]));const canvas=developFrame(bitmap,{...settings(),film:films.find(item=>item.name===state.selectedPhoto.film)||film(),iso:state.selectedPhoto.iso,adjust:{...adj,dateStamp:$('#dateStampToggle').checked}});bitmap.close?.();state.selectedPhoto.blob=await canvasBlob(canvas);state.selectedPhoto.adjustments=adj;await updatePhoto(state.selectedPhoto);await renderRoll();toast('Adjustments applied to this copy.');}
+  catch(error){toast(error.message||'Could not apply adjustments.');}}
+function resetAdjustments(){document.querySelectorAll('[data-adjust]').forEach(input=>input.value=input.dataset.adjust==='grain'?'12':'0');previewAdjustment();}
+async function playShutterSound(profile){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  try{
+    const ctx=playShutterSound.ctx||(playShutterSound.ctx=new AudioCtx());if(ctx.state==='suspended')await ctx.resume();
+    const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-20;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.002;compressor.release.value=.16;const master=ctx.createGain();master.gain.value=.85;compressor.connect(master);master.connect(ctx.destination);
+    const signatures={fm2:[[165,.09,'triangle'],[92,.13,'sawtooth']],f2:[[105,.16,'sawtooth'],[66,.18,'triangle']],ae1:[[900,.035,'square'],[165,.09,'triangle']],m6:[[180,.05,'triangle'],[110,.12,'sawtooth']],t2:[[650,.025,'square'],[210,.08,'triangle']],rollei:[[260,.04,'triangle'],[145,.1,'sawtooth']],hasselblad:[[76,.24,'sawtooth'],[58,.2,'triangle']],half:[[220,.06,'triangle'],[130,.1,'sawtooth']],slr:[[155,.08,'triangle'],[95,.12,'sawtooth']],rangefinder:[[230,.05,'triangle'],[150,.09,'sawtooth']]};
+    const sig=signatures[profile]||signatures.slr,start=ctx.currentTime;
+    sig.forEach(([freq,duration,type],index)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=start+index*.045;osc.type=type;osc.frequency.setValueAtTime(freq,at);osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.52),at+duration);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.85,at+.004);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(compressor);osc.start(at);osc.stop(at+duration+.01);});
+    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.12),ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type='bandpass';filter.frequency.value=1250;filter.Q.value=.6;ng.gain.setValueAtTime(.6,start);ng.gain.exponentialRampToValueAtTime(.0001,start+.09);noise.connect(filter);filter.connect(ng);ng.connect(compressor);noise.start(start);noise.stop(start+.1);
+  }catch{}}
+
+initSelectors();
+els.body.addEventListener('change',()=>{state.bodyId=els.body.value;state.lensId=body().lens;fillGear();});
+els.lens.addEventListener('change',()=>{state.lensId=els.lens.value;updateGear();});
+els.film.addEventListener('change',()=>{state.filmId=els.film.value;state.iso=film().iso;els.iso.value=state.iso;els.isoValue.textContent=state.iso;updateGear();toast(`ISO set to ${state.iso} for ${film().name}.`);});
+els.iso.addEventListener('input',()=>{state.iso=Number(els.iso.value);els.isoValue.textContent=state.iso;persist();});
+els.shutter.addEventListener('change',()=>{state.shutter=els.shutter.value;persist();});els.aperture.addEventListener('change',()=>{state.aperture=els.aperture.value;persist();});
+els.ev.addEventListener('input',()=>{state.ev=Number(els.ev.value);$('#exposureValue').textContent=`${state.ev>0?'+':''}${state.ev.toFixed(1)} EV`;updateGear();});
+$('#timerSelect').addEventListener('change',event=>{state.timer=Number(event.target.value);persist();});$('#dateStampToggle').addEventListener('change',event=>{state.dateStamp=event.target.checked;persist();});
+els.start.addEventListener('click',startCamera);$('#advancedButton').addEventListener('click',()=>{els.advanced.hidden=!els.advanced.hidden;$('#advancedButton').querySelector('span').textContent=els.advanced.hidden?'⌄':'⌃';});els.shutterButton.addEventListener('click',takePhoto);
+els.wind.addEventListener('click',()=>{if(!state.windRequired){toast('Film is ready. Take a frame first.');return;}state.windRequired=false;els.wind.classList.remove('needs-wind');els.cameraState.textContent=state.stream?(state.halfPending?'HALF FRAME · 2/2 NEXT':'LIVE VIEW'):'CAMERA OFF';toast(state.halfPending?'Frame advanced. Ready for frame 2.':'Film advanced. Ready to shoot.');});
+els.switchCamera.addEventListener('click',async()=>{state.cameraFacing=state.cameraFacing==='environment'?'user':'environment';persist();stopCamera();await startCamera();});
+document.querySelectorAll('.nav-button').forEach(button=>button.addEventListener('click',()=>switchScreen(button.dataset.screen)));
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>switchScreen(button.dataset.go)));
+document.querySelectorAll('[data-lab-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.labTab;document.querySelectorAll('[data-lab-tab]').forEach(b=>b.classList.toggle('active',b===button));$('#rollPane').hidden=tab!=='roll';$('#adjustPane').hidden=tab!=='adjust';$('#rollPane').classList.toggle('active',tab==='roll');$('#adjustPane').classList.toggle('active',tab==='adjust');}));
+$('#choosePhotoButton').addEventListener('click',()=>els.input.click());els.input.addEventListener('change',event=>{importPhoto(event.target.files?.[0]);event.target.value='';});
+els.grid.addEventListener('click',async event=>{const card=event.target.closest('.photo-card');if(!card)return;const photo=await getPhoto(card.dataset.id);if(!photo)return;if(event.target.closest('.save-photo'))return savePhoto(photo);if(event.target.closest('.edit-photo'))return openEdit(photo);});
+$('#clearRollButton').addEventListener('click',async()=>{if(!state.roll.length||!confirm('Clear all photos from this app roll? Saved copies in Photos will stay on your phone.'))return;await clearPhotos();await renderRoll();toast('Film Roll cleared.');});
+$('#resetAdjustButton').addEventListener('click',resetAdjustments);$('#applyAdjustButton').addEventListener('click',applyAdjustment);document.querySelectorAll('[data-adjust]').forEach(input=>input.addEventListener('input',previewAdjustment));
+$('#quickSaveButton').addEventListener('click',async()=>{const photos=await getPhotos();await savePhoto(photos[0]);});
+$('#aeLockButton').addEventListener('click',event=>{state.aeLock=state.aeLock===null?Number(state.ev):null;event.currentTarget.classList.toggle('active',state.aeLock!==null);toast(state.aeLock===null?'AE Lock released.':'AE locked at the current exposure.');});
+$('#dofButton').addEventListener('click',event=>{state.dofPreview=!state.dofPreview;event.currentTarget.classList.toggle('active',state.dofPreview);els.viewfinder.classList.toggle('dof-preview',state.dofPreview);toast(state.dofPreview?'Approximate depth-of-field preview enabled.':'Depth-of-field preview off.');});
+$('#multipleExposureButton').addEventListener('click',event=>{if(body().halfFrame){toast('Choose a full-frame body for double exposure.');return;}if(state.multipleFrame){if(confirm('Discard the first held exposure?')){state.multipleFrame=null;state.multipleExposure=false;event.currentTarget.classList.remove('active');toast('Held exposure discarded. Wind the film before shooting again.');}return;}state.multipleExposure=!state.multipleExposure;event.currentTarget.classList.toggle('active',state.multipleExposure);toast(state.multipleExposure?'Double exposure armed: two frames will combine.':'Double exposure off.');});
+$('#guideButton').addEventListener('click',()=>els.guide.showModal());$('#guideDoneButton').addEventListener('click',()=>els.guide.close());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera();});window.addEventListener('pagehide',stopCamera);window.addEventListener('beforeunload',stopCamera);
+if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
+
+const sensorSelect=document.getElementById('sensorSelect');
+sensorSelect.value=state.sensor||'automatic';
+sensorSelect.addEventListener('change',event=>{state.sensor=event.target.value;persist();toast('Phone sensor balance updated.');});
+$('#cancelHalfButton').addEventListener('click',async()=>{const pending=await getPendingHalf();if(!pending){toast('No Half Frame pair is waiting.');return;}if(confirm('Discard the first Half Frame exposure?')){await clearPendingHalf();state.halfPending=null;state.windRequired=false;els.wind.classList.remove('needs-wind');els.cameraState.textContent=state.stream?'LIVE VIEW':'CAMERA OFF';toast('Half Frame pair cancelled.');}});

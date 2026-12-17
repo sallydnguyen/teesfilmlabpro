@@ -1,17 +1,12 @@
 {
-  "name": "T-Lab Film — 35mm Film Camera & Darkroom",
-  "short_name": "T-Lab Film",
-  "description": "A 35mm film-color simulator (Fujifilm, Kodak, CineStill, Ilford) using camera body + lens + film stock, with automatic EXIF reading and phone-sensor balancing.",
+  "name": "Tee's Lab Pro",
+  "short_name": "Tee's Lab",
+  "description": "A private mobile film camera and photo lab.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#090a0c",
-  "theme_color": "#090a0c",
+  "background_color": "#080a0d",
+  "theme_color": "#080a0d",
   "orientation": "any",
-  "icons": [
-    {
-      "src": "./logo.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ]
+  "icons": [{"src":"./logo.jpg","sizes":"512x512","type":"image/jpeg"}]
 }
