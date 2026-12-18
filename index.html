@@ -30,11 +30,7 @@
         <div class="viewfinder" id="viewfinder">
           <video id="cameraVideo" autoplay muted playsinline></video>
           <canvas id="previewCanvas" hidden></canvas>
-          <div class="camera-placeholder" id="cameraPlaceholder">
-            <div class="placeholder-icon">◉</div>
-            <p>Camera ready</p>
-            <small>Tap the viewfinder or shutter to start</small>
-          </div>
+          <div class="camera-placeholder" id="cameraPlaceholder" aria-hidden="true"></div>
           <div class="viewfinder-top">
             <span class="gear-summary" id="gearSummary">Nikon FM2 · Nikkor 50mm · Portra 400</span>
             <button class="save-icon-button" id="quickSaveButton" title="Save latest photo" aria-label="Save latest photo">▣</button>
@@ -42,7 +38,7 @@
           <div class="frame-mask" id="frameMask"><span></span><span></span><span></span><span></span></div>
           <div class="viewfinder-bottom">
             <span class="meter-pill" id="meterPill">EV 0.0</span>
-            <span class="camera-state" id="cameraState">CAMERA OFF</span>
+            <span class="camera-state" id="cameraState"></span>
           </div>
         </div>
 
