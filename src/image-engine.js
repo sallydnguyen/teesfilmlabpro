@@ -20,6 +20,7 @@ function sourceCanvas(source, width, height, ratio, orientation='landscape', zoo
 function contrastFor(value){return Math.max(.7,Math.min(1.3,value));}
 const IDENTITY_MATRIX=[1,0,0,0,1,0,0,0,1];
 const clamp01=value=>Math.max(0,Math.min(1,value));
+let previewGrainTile=null;
 function applyFilmResponse(ctx,width,height,film,adjust={},sensor='automatic'){
   const frame=ctx.getImageData(0,0,width,height),pixels=frame.data;
   const matrix=film.matrix||IDENTITY_MATRIX,shadow=film.shadowTint||[0,0,0],highlight=film.highlightTint||[0,0,0],mix=film.bwMix||[.2126,.7152,.0722];
@@ -65,6 +66,25 @@ export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,
   const apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum))),exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,(Number(ev)+Number(adjust.exposure||0)+isoStops+speedStops+apertureStops)*.42))));
   ctx.filter=`brightness(${exposure}) contrast(${contrastFor(film.contrast+(Number(adjust.fade)||0)*-.004)})`;
   ctx.drawImage(source,0,0,width,height);ctx.filter='none';applyFilmResponse(ctx,width,height,film,adjust,sensor);
+  applyVignette(ctx,width,height,.18);
+  addPreviewGrain(ctx,width,height,film.grain||0);
+  if(adjust.frameBorder)applyFrameBorder(ctx,width,height);
+}
+function applyVignette(ctx,width,height,amount){
+  const gradient=ctx.createRadialGradient(width*.5,height*.46,Math.min(width,height)*.2,width*.5,height*.5,Math.max(width,height)*.72);
+  gradient.addColorStop(.48,'rgba(0,0,0,0)');gradient.addColorStop(1,`rgba(18,12,8,${amount})`);ctx.save();ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);ctx.restore();
+}
+function addPreviewGrain(ctx,width,height,amount){
+  if(!amount)return;
+  if(!previewGrainTile){previewGrainTile=document.createElement('canvas');previewGrainTile.width=96;previewGrainTile.height=96;const g=previewGrainTile.getContext('2d'),data=g.createImageData(96,96);for(let i=0;i<data.data.length;i+=4){const n=105+Math.random()*45;data.data[i]=n;data.data[i+1]=n;data.data[i+2]=n;data.data[i+3]=255;}g.putImageData(data,0,0);}
+  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=Math.min(.13,.025+amount/180);ctx.fillStyle=ctx.createPattern(previewGrainTile,'repeat');ctx.fillRect(0,0,width,height);ctx.restore();
+}
+function applyFrameBorder(ctx,width,height){
+  const source=document.createElement('canvas');source.width=width;source.height=height;source.getContext('2d').drawImage(ctx.canvas,0,0);
+  const margin=Math.max(5,Math.round(Math.min(width,height)*.028)),innerX=margin,innerY=margin,innerW=width-margin*2,innerH=height-margin*2;
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.filter='none';ctx.fillStyle='#171613';ctx.fillRect(0,0,width,height);ctx.drawImage(source,innerX,innerY,innerW,innerH);
+  ctx.strokeStyle='rgba(231,218,190,.72)';ctx.lineWidth=Math.max(1,Math.round(Math.min(width,height)*.002));ctx.strokeRect(innerX+.5,innerY+.5,innerW-1,innerH-1);
+  ctx.restore();
 }
 export function developFrame(source,{film,iso,shutter,aperture,ev=0,adjust={},sensor="automatic",focalLength=50}){
   const width=source.videoWidth||source.naturalWidth||source.width, height=source.videoHeight||source.naturalHeight||source.height;
@@ -93,6 +113,7 @@ export function developFrame(source,{film,iso,shutter,aperture,ev=0,adjust={},se
   addGrain(ctx,outW,outH,Math.max(0,Math.min(35,(film.grain||0)+(Number(adjust.grain)||0))));
   if(Number(adjust.focus)>0)addFocusFalloff(ctx,outW,outH,Number(adjust.focus));
   if(adjust.dateStamp!==false){ctx.save();ctx.font=`bold ${Math.max(15,Math.round(outW*.013))}px monospace`;ctx.textAlign='right';ctx.shadowColor='#0009';ctx.shadowBlur=3;ctx.fillStyle='#ff794f';const d=new Date();const label=`'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`;ctx.fillText(label,outW-24,outH-22);ctx.restore();}
+  if(adjust.frameBorder)applyFrameBorder(ctx,outW,outH);
   return canvas;
 }
 function addGrain(ctx,w,h,amount){
@@ -125,6 +146,7 @@ export function halfPortrait(source,settings){
   applyFilmResponse(ctx,w,h,film,settings.adjust||{},settings.sensor||'automatic');addHalation(ctx,w,h,film.halation);
   addGrain(ctx,w,h,Math.max(0,Math.min(35,(film.grain||0)+(Number(settings.adjust?.grain)||0))));
   if(settings.dateStamp!==false){ctx.font='bold 14px monospace';ctx.textAlign='right';ctx.fillStyle='#ff794f';const d=new Date();ctx.fillText(`'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`,w-14,h-16);}
+  if(settings.adjust?.frameBorder)applyFrameBorder(ctx,w,h);
   return canvas;
 }
 export function joinHalfFrames(left,right){
