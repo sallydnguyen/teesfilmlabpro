@@ -1,5 +1,5 @@
-const CACHE='tees-lab-pro-shell-v7';
-const CORE=['./','./index.html','./styles.css','./src/main.js','./src/catalog.js','./src/storage.js','./src/image-engine.js','./manifest.json','./logo.jpg','./version.json','./assets/fonts/Caveat-TeeLab.woff2'];
+const CACHE='tees-lab-pro-shell-v8';
+const CORE=['./','./index.html','./styles.css','./dial-controls.css','./src/main.js','./src/catalog.js','./src/storage.js','./src/image-engine.js','./manifest.json','./logo.jpg','./version.json','./assets/fonts/Caveat-TeeLab.woff2'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('tees-lab-pro-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

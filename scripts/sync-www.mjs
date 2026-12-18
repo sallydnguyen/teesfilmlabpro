@@ -6,7 +6,7 @@ const out=path.join(root,'www');
 if(path.resolve(out)!==path.join(root,'www'))throw new Error('Unsafe web output path');
 fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
-for(const file of ['index.html','styles.css','manifest.json','logo.jpg','version.json','sw.js']){
+for(const file of ['index.html','styles.css','dial-controls.css','manifest.json','logo.jpg','version.json','sw.js']){
   const source=path.join(root,file);
   if(fs.existsSync(source))fs.copyFileSync(source,path.join(out,file));
 }
