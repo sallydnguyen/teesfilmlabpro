@@ -2,12 +2,9 @@ function sourceCanvas(source, width, height, ratio, orientation='landscape', zoo
   const w=source.videoWidth||source.naturalWidth||source.width;
   const h=source.videoHeight||source.naturalHeight||source.height;
   if(!w||!h)throw new Error('The camera frame is not ready yet.');
-  let drawable=source, sw=w, sh=h;
-  if(orientation==='landscape'&&h>w){
-    const rotated=document.createElement('canvas');rotated.width=h;rotated.height=w;
-    const rctx=rotated.getContext('2d',{alpha:false});rctx.translate(h,0);rctx.rotate(Math.PI/2);rctx.drawImage(source,0,0,w,h);
-    drawable=rotated;sw=h;sh=w;
-  }
+  // Keep the camera sensor's displayed orientation. Do not rotate captures just
+  // because the device reports portrait video dimensions while the viewfinder is landscape.
+  const drawable=source, sw=w, sh=h;
   let cropW=sw,cropH=sh;
   if(sw/sh>ratio)cropW=sh*ratio;else cropH=sw/ratio;
   const zoomFactor=Math.max(1,Math.min(2,Number(zoom)||1));cropW/=zoomFactor;cropH/=zoomFactor;

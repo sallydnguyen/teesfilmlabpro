@@ -14,9 +14,8 @@
 .shutter-button span{width:36px;height:36px;border:2px solid #717b83;background:linear-gradient(145deg,#f5f6f4 5%,#d4d9d7 48%,#aeb7b8);box-shadow:inset 0 1px 2px #fff,0 1px 3px #20262b}
 .shutter-button:active{transform:translateY(1px) scale(.96)}
 .wind-button.film-advance-lever{grid-column:3;grid-row:1;justify-self:end;width:84px;height:46px;position:relative;display:flex;align-items:center;justify-content:center;padding:0 0 0 20px;border:1px solid #37414c;border-radius:12px;background:linear-gradient(155deg,#242b33,#12171d 72%);box-shadow:inset 0 1px #ffffff14,0 2px 4px #0008;color:#9ca7b2;touch-action:pan-y;transition:border-color .2s,color .2s,transform .15s}
-.film-advance-lever svg{position:absolute;width:72px;height:34px;left:2px;top:2px;overflow:visible;filter:drop-shadow(0 2px 1px #0008)}
+.film-advance-lever svg{position:absolute;width:82px;height:36px;left:0;top:4px;overflow:visible;filter:drop-shadow(0 2px 1px #0008)}
 .film-advance-lever .wind-arm{transform-origin:15px 18px;transition:transform .16s ease}
-.film-advance-lever>span{position:absolute;right:7px;bottom:3px;font-size:6px;font-weight:850;letter-spacing:.16em;line-height:1}
 .film-advance-lever.needs-wind{border-color:#b67c32;color:var(--gold)}
 .film-advance-lever.needs-wind .wind-arm{transform:rotate(-8deg)}
 .film-advance-lever.winding .wind-arm,.film-advance-lever:active .wind-arm{transform:rotate(24deg)}
