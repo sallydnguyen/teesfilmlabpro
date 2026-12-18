@@ -60,10 +60,32 @@
         </div>
 
         <div class="camera-action-row">
-          <button class="secondary-button compact" id="advancedButton">Advanced <span>⌄</span></button>
-          <button class="wind-button" id="windButton" aria-label="Advance film">↻ <span>Wind</span></button>
+          <div class="camera-aux-controls">
+            <button class="secondary-button compact" id="advancedButton">Advanced <span>⌄</span></button>
+            <button class="secondary-button compact switch-camera-button" id="switchCameraButton" aria-label="Switch camera" title="Switch camera">⇄</button>
+          </div>
           <button class="shutter-button" id="shutterButton" aria-label="Take photo"><span></span></button>
-          <button class="secondary-button compact" id="switchCameraButton" aria-label="Switch camera">⇄</button>
+          <button class="wind-button film-advance-lever" id="windButton" aria-label="Advance film" title="Film advance lever">
+            <svg viewBox="0 0 84 36" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="lever-metal" x1="15" y1="7" x2="68" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f8fafc"/><stop offset=".38" stop-color="#aeb8c3"/><stop offset=".65" stop-color="#e8edf2"/><stop offset="1" stop-color="#657180"/>
+                </linearGradient>
+                <radialGradient id="lever-hub" cx=".35" cy=".28" r=".8">
+                  <stop stop-color="#f8fafc"/><stop offset=".55" stop-color="#8995a3"/><stop offset="1" stop-color="#3b4652"/>
+                </radialGradient>
+              </defs>
+              <g class="wind-arm">
+                <path d="M15 14.5 53 9.5c4-.5 6 1.6 6 4.6s-2.2 4.6-6 5L15 22Z" fill="url(#lever-metal)" stroke="#35404c" stroke-width="1"/>
+                <path d="M53 8c7-3 18-3 24 0 4 2 5 6 3 10-2 4-9 5-19 3-7-1-11-4-11-8 0-2 1-4 3-5Z" fill="url(#lever-metal)" stroke="#35404c" stroke-width="1"/>
+                <path d="M56 9c6-2 14-2 19 0" stroke="#fff" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+                <path d="M60 8v12m4-12v12m4-11v10m4-9v8" stroke="#46515e" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+                <circle cx="15" cy="18" r="10" fill="url(#lever-hub)" stroke="#cbd3dc" stroke-width="1.2"/>
+                <circle cx="15" cy="18" r="4.2" fill="#46515e" stroke="#e8edf2" stroke-width=".8"/>
+              </g>
+            </svg>
+            <span>WIND</span>
+          </button>
         </div>
         <div class="advanced-panel" id="advancedPanel" hidden>
           <label>Exposure <input id="exposureSlider" type="range" min="-3" max="3" step="0.3" value="0"><output id="exposureValue">0 EV</output></label>
