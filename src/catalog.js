@@ -1,16 +1,16 @@
 export const bodies = [
-  {id:'nikon-fm2',name:'Nikon FM2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'fm2'},
-  {id:'nikon-f2',name:'Nikon F2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'f2'},
-  {id:'canon-ae1',name:'Canon AE-1',brand:'Canon',mount:'Canon FD',lens:'canon-50-14',sound:'ae1'},
-  {id:'leica-m6',name:'Leica M6',brand:'Leica',mount:'Leica M',lens:'summicron-50',sound:'m6'},
-  {id:'contax-t2',name:'Contax T2',brand:'Contax',mount:'Contax T',lens:'planar-t2',sound:'t2'},
-  {id:'rollei-35s',name:'Rollei 35 S',brand:'Rollei',mount:'Fixed',lens:'sonnar-40',sound:'rollei'},
-  {id:'hasselblad-500cm',name:'Hasselblad 500C/M',brand:'Hasselblad',mount:'Hasselblad V',lens:'planar-80',sound:'hasselblad'},
-  {id:'pentax-k1000',name:'Pentax K1000',brand:'Pentax',mount:'Pentax K',lens:'smc-50',sound:'slr'},
-  {id:'olympus-om1',name:'Olympus OM-1',brand:'Olympus',mount:'Olympus OM',lens:'zuiko-50',sound:'slr'},
-  {id:'minolta-srt101',name:'Minolta SRT-101',brand:'Minolta',mount:'Minolta SR',lens:'rokkor-58',sound:'slr'},
-  {id:'fuji-tx1',name:'Fujifilm TX-1',brand:'Fujifilm',mount:'Fuji TX',lens:'fuji-45',sound:'rangefinder'},
-  {id:'olympus-penf',name:'Olympus Pen F · Half Frame',brand:'Olympus',mount:'Olympus Pen F',lens:'zuiko-38',sound:'half',halfFrame:true}
+  {id:'nikon-fm2',name:'Nikon FM2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'fm2',finder:'slr',metering:'needle'},
+  {id:'nikon-f2',name:'Nikon F2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'f2',finder:'slr',metering:'needle'},
+  {id:'canon-ae1',name:'Canon AE-1',brand:'Canon',mount:'Canon FD',lens:'canon-50-14',sound:'ae1',finder:'slr',metering:'needle'},
+  {id:'leica-m6',name:'Leica M6',brand:'Leica',mount:'Leica M',lens:'summicron-50',sound:'m6',finder:'rangefinder',metering:'led'},
+  {id:'contax-t2',name:'Contax T2',brand:'Contax',mount:'Contax T',lens:'planar-t2',sound:'t2',finder:'compact'},
+  {id:'rollei-35s',name:'Rollei 35 S',brand:'Rollei',mount:'Fixed',lens:'sonnar-40',sound:'rollei',finder:'compact'},
+  {id:'hasselblad-500cm',name:'Hasselblad 500C/M',brand:'Hasselblad',mount:'Hasselblad V',lens:'planar-80',sound:'hasselblad',finder:'medium'},
+  {id:'pentax-k1000',name:'Pentax K1000',brand:'Pentax',mount:'Pentax K',lens:'smc-50',sound:'slr',finder:'slr',metering:'needle'},
+  {id:'olympus-om1',name:'Olympus OM-1',brand:'Olympus',mount:'Olympus OM',lens:'zuiko-50',sound:'slr',finder:'slr',metering:'needle'},
+  {id:'minolta-srt101',name:'Minolta SRT-101',brand:'Minolta',mount:'Minolta SR',lens:'rokkor-58',sound:'slr',finder:'slr',metering:'needle'},
+  {id:'fuji-tx1',name:'Fujifilm TX-1',brand:'Fujifilm',mount:'Fuji TX',lens:'fuji-45',sound:'rangefinder',finder:'rangefinder'},
+  {id:'olympus-penf',name:'Olympus Pen F · Half Frame',brand:'Olympus',mount:'Olympus Pen F',lens:'zuiko-38',sound:'half',halfFrame:true,finder:'half'}
 ];
 export const lenses = [
   {id:'nikkor-50-14',name:'Nikkor 50mm f/1.4',mount:'Nikon F'},

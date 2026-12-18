@@ -40,6 +40,41 @@
             <span class="meter-pill" id="meterPill">EV 0.0</span>
             <span class="camera-state" id="cameraState"></span>
           </div>
+          <svg class="finder-reticle" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+            <g data-reticle="slr" class="reticle-slr">
+              <path d="M48 38h30M48 38v30M352 38h-30M352 38v30M48 262h30M48 262v-30M352 262h-30M352 262v-30"/>
+              <circle cx="200" cy="150" r="25"/><circle cx="200" cy="150" r="15" class="reticle-fine"/>
+              <path d="M169 150h19M212 150h19M200 119v19M200 162v19" class="reticle-fine"/>
+              <path d="M187 146h13v8h-13zM200 146h13v8h-13z" class="split-prism"/>
+              <path d="M62 84h8m260 0h8M62 216h8m260 0h8M200 51v8m0 182v8" class="reticle-fine"/>
+            </g>
+            <g data-reticle="rangefinder" class="reticle-rangefinder">
+              <path d="M83 44h234v212H83z"/>
+              <path d="M94 55h212v190H94z" class="reticle-fine"/>
+              <circle cx="200" cy="150" r="27"/><path d="M165 150h70M200 115v70" class="reticle-fine"/>
+              <path d="M158 143h27v14h-27zM215 143h27v14h-27z" class="range-patch"/>
+            </g>
+            <g data-reticle="compact" class="reticle-compact">
+              <path d="M61 35h34M61 35v34M339 35h-34M339 35v34M61 265h34M61 265v-34M339 265h-34M339 265v-34"/>
+              <path d="M176 126h-14v-14M224 126h14v-14M176 174h-14v14M224 174h14v14"/>
+              <circle cx="200" cy="150" r="3" class="reticle-fine"/>
+            </g>
+            <g data-reticle="medium" class="reticle-medium">
+              <path d="M112 13h176v274H112z"/><path d="M122 23h156v254H122z" class="reticle-fine"/>
+              <path d="M200 23v254M122 150h156" class="reticle-grid"/><circle cx="200" cy="150" r="9"/>
+            </g>
+            <g data-reticle="half" class="reticle-half">
+              <path d="M61 35h34M61 35v34M339 35h-34M339 35v34M61 265h34M61 265v-34M339 265h-34M339 265v-34"/>
+              <path d="M200 49v16M200 235v16M92 150h18M290 150h18" class="reticle-fine"/>
+              <circle cx="200" cy="150" r="20"/><path d="M182 150h36" class="reticle-fine"/>
+            </g>
+          </svg>
+          <div class="mechanical-meter" id="mechanicalMeter" hidden aria-label="Approximate mechanical needle light meter">
+            <small>NEEDLE METER</small>
+            <div class="meter-scale"><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span></div>
+            <div class="meter-rail"><i id="meterNeedle"></i></div>
+            <output id="meterReading">— EV</output>
+          </div>
         </div>
 
         <div class="gear-row">
