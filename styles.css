@@ -23,4 +23,13 @@
 .film-advance-lever:active{transform:translateY(1px)}
 @media(max-width:360px){.camera-action-row{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:5px}.camera-aux-controls{gap:4px}.camera-aux-controls .compact{padding:6px 7px;font-size:10px}.wind-button.film-advance-lever{width:76px}}
 
+/* Machined, stepped shutter release inspired by the physical Tee's Lab camera. */
+.camera-action-row{grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);min-height:64px}
+.shutter-button{width:62px;height:62px;border:0;border-radius:50%;background:conic-gradient(from 215deg,#687484 0deg,#f8fafc 42deg,#4d5867 92deg,#dbe2e9 148deg,#313a48 205deg,#e8edf3 262deg,#465163 318deg,#687484 360deg);box-shadow:0 0 0 2px #090b0e,0 0 0 3.5px #37404b,0 6px 15px #000d,inset 0 1px 2px #ffffffb8,inset 0 -2px 4px #000b;touch-action:manipulation;transition:transform .08s ease,box-shadow .1s ease}
+.shutter-button::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #090b0f;background:repeating-radial-gradient(circle,#ffffff24 0 1px,#0f172a2e 1.2px 2.6px),radial-gradient(circle at 36% 30%,#fff 0%,#dce3ec 38%,#9aa5b6 76%,#647082 100%);box-shadow:inset 0 2px 3px #ffffffdc,inset 0 -3px 5px #0f172a9e,0 2px 4px #000d;transition:transform .07s ease,box-shadow .07s ease}
+.shutter-button span{position:relative;z-index:1;width:13px;height:13px;border:0;border-radius:50%;background:radial-gradient(circle at 42% 38%,#282e3b,#10131a 58%,#030406);box-shadow:0 0 0 1.5px #647184,0 0 0 2.5px #ffffffbd,inset 0 2px 4px #000;transition:transform .07s ease}
+.shutter-button:active,.shutter-button:active::before{transform:scale(.94)}
+.camera-placeholder{cursor:pointer}
+@media(max-width:360px){.camera-action-row{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);min-height:60px}.shutter-button{width:56px;height:56px}}
+
 [hidden]{display:none!important}@media(max-width:430px){.topbar{gap:8px;padding-left:10px;padding-right:10px}.brand{min-width:0;gap:7px}.brand-logo{width:32px;height:32px}.brand-wordmark{font-size:22px}.auto-pill{font-size:9px;padding:4px 6px;white-space:nowrap}.guide-button{width:32px;height:32px;flex:0 0 32px}.gear-row select,.controls-row select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.controls-row input[type=range]{min-width:0}.bottom-nav{padding-left:5px;padding-right:5px}}
