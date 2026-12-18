@@ -23,6 +23,7 @@ const clamp01=value=>Math.max(0,Math.min(1,value));
 function applyFilmResponse(ctx,width,height,film,adjust={},sensor='automatic'){
   const frame=ctx.getImageData(0,0,width,height),pixels=frame.data;
   const matrix=film.matrix||IDENTITY_MATRIX,shadow=film.shadowTint||[0,0,0],highlight=film.highlightTint||[0,0,0],mix=film.bwMix||[.2126,.7152,.0722];
+  const matrixStrength=Number(film.lookStrength)||2.25;
   const warmth=Number(film.warm||0)+Number(adjust.warmth||0)+({iphone:-1,samsung:1,pixel:-.5,other:0}[sensor]||0);
   const tint=Number(film.tint||0)+Number(adjust.tint||0),saturation=film.bw?0:Number(film.saturation??1),blackLift=Number(film.blackLift||0),shoulder=Math.max(0,Number(film.shoulder||0));
   for(let i=0;i<pixels.length;i+=4){
@@ -32,11 +33,12 @@ function applyFilmResponse(ctx,width,height,film,adjust={},sensor='automatic'){
       const rolled=shoulder&&gray>.72?.72+(gray-.72)/(1+shoulder*(gray-.72)*5):gray;
       const value=Math.round(clamp01(rolled)*255);pixels[i]=pixels[i+1]=pixels[i+2]=value;continue;
     }
-    const baseR=r*matrix[0]+g*matrix[1]+b*matrix[2],baseG=r*matrix[3]+g*matrix[4]+b*matrix[5],baseB=r*matrix[6]+g*matrix[7]+b*matrix[8];
-    const warm=warmth*.00055,magenta=tint*.0003;
-    let rr=baseR+warm+magenta+shadow[0]*shadowWeight+highlight[0]*highlightWeight+blackLift*shadowWeight;
-    let gg=baseG-mathSign(tint)*Math.abs(tint)*.00035+shadow[1]*shadowWeight+highlight[1]*highlightWeight+blackLift*shadowWeight;
-    let bb=baseB-warm+magenta+shadow[2]*shadowWeight+highlight[2]*highlightWeight+blackLift*shadowWeight;
+    const mappedR=r*matrix[0]+g*matrix[1]+b*matrix[2],mappedG=r*matrix[3]+g*matrix[4]+b*matrix[5],mappedB=r*matrix[6]+g*matrix[7]+b*matrix[8];
+    const baseR=r+(mappedR-r)*matrixStrength,baseG=g+(mappedG-g)*matrixStrength,baseB=b+(mappedB-b)*matrixStrength;
+    const warm=warmth*.00135,magenta=tint*.0009;
+    let rr=baseR+warm+magenta+shadow[0]*shadowWeight*1.3+highlight[0]*highlightWeight*1.3+blackLift*shadowWeight;
+    let gg=baseG-mathSign(tint)*Math.abs(tint)*.001+shadow[1]*shadowWeight*1.3+highlight[1]*highlightWeight*1.3+blackLift*shadowWeight;
+    let bb=baseB-warm+magenta+shadow[2]*shadowWeight*1.3+highlight[2]*highlightWeight*1.3+blackLift*shadowWeight;
     const mappedLuma=.2126*rr+.7152*gg+.0722*bb;
     rr=mappedLuma+(rr-mappedLuma)*saturation;gg=mappedLuma+(gg-mappedLuma)*saturation;bb=mappedLuma+(bb-mappedLuma)*saturation;
     if(shoulder){rr=rr>.72?.72+(rr-.72)/(1+shoulder*(rr-.72)*5):rr;gg=gg>.72?.72+(gg-.72)/(1+shoulder*(gg-.72)*5):gg;bb=bb>.72?.72+(bb-.72)/(1+shoulder*(bb-.72)*5):bb;}

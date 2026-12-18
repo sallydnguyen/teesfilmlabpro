@@ -32,4 +32,11 @@
 .camera-placeholder{cursor:pointer}
 @media(max-width:360px){.camera-action-row{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);min-height:60px}.shutter-button{width:56px;height:56px}}
 
+/* Put the framing view and shutter first in the camera workflow. */
+.camera-screen>.viewfinder{order:1}
+.camera-screen>.camera-action-row{order:2}
+.camera-screen>.gear-row{order:3}
+.camera-screen>.controls-row{order:4}
+.camera-screen>.advanced-panel{order:5}
+
 [hidden]{display:none!important}@media(max-width:430px){.topbar{gap:8px;padding-left:10px;padding-right:10px}.brand{min-width:0;gap:7px}.brand-logo{width:32px;height:32px}.brand-wordmark{font-size:22px}.auto-pill{font-size:9px;padding:4px 6px;white-space:nowrap}.guide-button{width:32px;height:32px;flex:0 0 32px}.gear-row select,.controls-row select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.controls-row input[type=range]{min-width:0}.bottom-nav{padding-left:5px;padding-right:5px}}
