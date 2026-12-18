@@ -1,15 +1,23 @@
-# Tee's Film Lab Pro — 35mm Film Camera & Smart Phone Darkroom
+# Tee's Lab Pro
 
-> 🌐 **Link sử dụng trực tuyến chính thức trên điện thoại:** **[https://sallydnguyen.github.io/teesfilmlabpro/](https://sallydnguyen.github.io/teesfilmlabpro/)**
->
-> *(Mở bằng Safari trên iPhone hoặc Chrome trên Android rồi chọn **"Thêm vào màn hình chính"** để dùng như App độc lập với logo Tee's Film Lab).*
+A mobile-first film camera and private on-device photo lab. The app opens to a live camera screen, applies locally processed film looks, supports a two-frame Half Frame mode, and keeps the roll in IndexedDB on this device.
 
----
+## Run locally
 
-Ứng dụng di động PWA giả lập màu film 35mm (**Fujifilm, Kodak, CineStill, Ilford**) theo cơ chế phối ghép **Body + Lens + Film Stock**, kết hợp bộ nhận diện cảm biến điện thoại tự động qua EXIF (hỗ trợ đến **iPhone 18 Series, Galaxy S26 Ultra, Xiaomi 17 Leica, Pixel 11 Pro, OPPO Find X9 / Vivo X300**).
+1. Install Node.js 20 or newer.
+2. Run `npm install` once.
+3. Run `npm run dev` and open `http://127.0.0.1:4173` to use the app locally. The local server is needed for browser camera access; opening `index.html` directly only previews the interface.
+4. Run `npm run cap:sync` when preparing native Android or iOS project files.
 
-## Đồng bộ thiết lập qua GitHub Gist
+The iOS shell is in `ios/`. Android can be added with `npm run cap:add:android` after Android Studio/SDK is installed. iOS native builds require macOS and Xcode.
 
-Tee's Film Lab có thể tự sao lưu và đồng bộ hai chiều thiết lập máy ảnh cùng recipe giữa các thiết bị qua một GitHub Gist riêng tư. Chạm biểu tượng ☁️ trên thanh trên cùng, nhập GitHub Personal Access Token có quyền `gist`, rồi chọn **Connect and sync**. Thay đổi được đẩy lên sau một khoảng chờ ngắn; khi mở lại ứng dụng hoặc quay lại tab, app sẽ kiểm tra bản mới nhất.
+## Privacy
 
-> Đồng bộ gồm cấu hình máy ảnh, thông số chỉnh ảnh và recipe đã lưu. Ảnh nguồn, ảnh đã xuất và ảnh cuộn camera vẫn nằm trên thiết bị hiện tại.
+The app has no sign-in, analytics, cloud photo storage, Google Sheet, or Gist sync. The roll is stored in browser/device IndexedDB. Native iOS save uses the Photos library plugin and creates a `Tee's Lab Pro` album. In a mobile browser, use the system share sheet and choose Save Image. Device-level iCloud Photos or Google Photos settings are outside the app's control.
+
+## Project files
+
+- `index.html`, `styles.css`, `src/`: application UI and offline image logic.
+- `scripts/sync-www.mjs`: copies static app assets into Capacitor's `www/` directory.
+- `ios/`: existing iOS container and Photos album bridge.
+- `assets/`: local logo, font and retained legacy assets; the new app does not fetch runtime libraries from a CDN.

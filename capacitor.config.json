@@ -1,9 +1,9 @@
 {
   "appId": "com.teeslab.film",
-  "appName": "T-Lab Film",
+  "appName": "Tee's Lab Pro",
   "webDir": "www",
   "ios": {
-    "contentInset": "never",
+    "contentInset": "automatic",
     "allowsLinkPreview": false,
     "scrollEnabled": false
   }

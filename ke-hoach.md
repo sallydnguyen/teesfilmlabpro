@@ -1,87 +1,108 @@
-# Kế hoạch xây dựng T-Lab Film
+# Kế hoạch xây lại Tee's Lab Pro
 
-> Kế hoạch này chưa tạo hoặc sửa mã ứng dụng. Nó dựa trên `dinh-hinh.md` đã được xác nhận. Tại thời điểm lập kế hoạch, không tìm thấy `yeu-cau.md` trong dự án; khi tệp này xuất hiện, cần so lại trước khi bắt đầu lượt 1.
+**Cập nhật:** 11/12/2026  
+**Trạng thái:** Bản dùng thử cục bộ hoàn tất; smoke check trình duyệt đạt 7/7. Chờ vòng tự kiểm trên điện thoại.  
+**Tham khảo:** `D:\Obsidian Vaults\Apps\teelabfilm`  
+**Đích:** làm lại app trong `D:\Obsidian Vaults\Apps\teesfilmlabpro`, giữ cùng repo và nhận diện ứng dụng hiện tại.
 
 ## Mục tiêu bản đầu
 
-Làm một ứng dụng điện thoại miễn phí, đưa lên GitHub Pages, để một người có thể chụp ảnh hoặc chọn ảnh có sẵn, chọn chất film, chỉnh nhẹ, rồi lưu hoặc chia sẻ ảnh kết quả mà không làm thay đổi ảnh gốc.
+Tạo app chụp ảnh điện thoại có live viewfinder, bộ điều khiển máy film đầy đủ, màu film chân thực và Lab để xem/chỉnh/lưu ảnh. Half Frame dùng hai khung dọc khoảng 3:4 đặt cạnh nhau thành ảnh ngang khoảng 3:2. Hỗ trợ iPhone và Android, ưu tiên điện thoại. Ảnh người dùng chỉ lưu trên thiết bị, không tải lên máy chủ hay đồng bộ qua dịch vụ của app.
 
 ## Cách làm cho từng phần
 
-| Phần | Chọn cách làm | Vì sao |
+| Phần | Cách chọn | Vì sao |
 |---|---|---|
-| Giao diện | Dùng trang web một màn hình, ưu tiên màn hình điện thoại, với bố cục máy film như T-Lab Film. | Cách này mở nhanh trên iPhone và Android, không cần cài từ kho ứng dụng, và hợp với GitHub Pages. |
-| Chụp ảnh | Dùng camera sẵn có của trình duyệt và chỉ xin quyền camera sau khi người dùng bấm nút Chụp. | Người dùng nhìn thấy rõ lúc nào camera được dùng, đồng thời không cần máy chủ riêng. |
-| Chọn ảnh có sẵn | Dùng nút chọn ảnh từ thư viện điện thoại. | Đây là cách quen thuộc, dễ hiểu và cho phép dùng lại ảnh cũ. |
-| Chất film | Dùng một bộ chất film cố định trong bản đầu, mỗi chất có màu, độ tương phản và độ hạt riêng. | Bản đầu cần ít lựa chọn nhưng cho khác biệt nhìn thấy ngay và dễ kiểm soát chất lượng. |
-| Tạo và chỉnh ảnh | Xử lý ảnh ngay trên điện thoại trong trình duyệt; chỉ có độ sáng, độ đậm chất film, xem ảnh gốc và đặt lại. | Ảnh không phải gửi đi nơi khác, thao tác nhanh và ảnh gốc được giữ nguyên. |
-| Lưu và chia sẻ | Tạo ảnh kết quả mới rồi dùng nút lưu hoặc chia sẻ mà điện thoại hỗ trợ. | Người dùng nhận ảnh đúng kích thước để dùng tiếp, không cần tài khoản. |
-| Ảnh đã làm và công thức yêu thích | Lưu ảnh xem trước, thông tin chỉnh sửa và mục yêu thích trong bộ nhớ của trình duyệt. | Hiện app dùng cho một người nên cách này đơn giản, riêng tư và vẫn chạy được khi mất mạng. |
-| Dữ liệu nhiều | Lưu ảnh và thông tin theo từng mục, chỉ hiện dần danh sách ảnh và có lọc/tìm. | Danh sách vẫn mượt khi số ảnh tăng lên gấp mười. |
-| Mất mạng | Đóng gói các phần cần thiết để app vẫn mở và làm việc chính khi không có mạng. | Việc chụp và chỉnh ảnh không bị phụ thuộc vào mạng. |
-| Giá và các con số hay đổi | Có màn hình **Quản lý nội dung** ngay trong app để sửa giá, mô tả, danh mục và thông số film; lượt đầu lưu các thay đổi trong trình duyệt. | Bạn có thể tự sửa số liệu mà không cần biết lập trình; bản đầu vẫn chạy ngay cả khi chưa có nơi lưu chung. |
-| Dùng chung sau này | Khi cần nhiều người cùng sửa, thêm Google Sheet qua Apps Script nhưng vẫn giữ bản lưu trong trình duyệt ở lần mở đầu. | Đúng nhu cầu hiện tại một người dùng, đồng thời mở đường cho nhóm dùng chung mà không làm app ngừng chạy. |
-| Đưa lên mạng | Đặt app dạng tệp tĩnh trong kho mã và bật GitHub Pages. | GitHub Pages phù hợp để đưa web app miễn phí lên mạng, không phải vận hành máy chủ. |
+| Giao diện và mã app | Chia giao diện, xử lý ảnh, camera và lưu trữ thành các tệp JavaScript/CSS riêng; giữ web app tĩnh làm lõi. | App vẫn mở được khi offline và phần giao diện không bị dồn vào một tệp HTML quá lớn. |
+| Đóng gói điện thoại | Giữ Capacitor và dự án iOS hiện có; kiểm tra phiên bản đang dùng rồi thêm Android cùng phiên bản tương thích. | Có thể dùng chung phần lớn giao diện và xử lý ảnh, đồng thời dùng tính năng lưu ảnh của iPhone/Android. |
+| Camera trực tiếp | Dùng video camera bên trong màn hình app, chỉ mở sau khi người dùng vào Camera và cấp quyền. | Giữ trải nghiệm viewfinder/body film ngay trong app thay vì bật app Camera hệ thống. |
+| Điều khiển máy film | Áp dụng điều khiển thật nếu điện thoại cung cấp khả năng đó; mô phỏng tác động lên ảnh khi máy không hỗ trợ, theo lựa chọn bạn đã duyệt. | Cách này giữ bộ điều khiển đầy đủ mà không phụ thuộc mọi điện thoại có cùng phần cứng. |
+| Màu film | Tạo bộ xử lý ảnh JavaScript theo hồ sơ film riêng, bắt đầu bằng Canvas 2D và không tải thư viện từ mạng. | Dễ chạy offline, dễ chỉnh từng hồ sơ màu và chưa cần thêm thư viện nặng. |
+| Body, lens và film | Tách danh mục thành dữ liệu riêng; dùng `teelabfilm` làm nguồn tham khảo, body gợi ý lens cùng hãng và vẫn cho đổi. | Có thể thay đổi nội dung máy/film mà không phải sửa luồng chụp. |
+| Ảnh trong Lab | Giữ ảnh và trạng thái cuộn trong bộ nhớ riêng trên thiết bị; không có đăng nhập, Google Sheet, Gist, analytics hay đám mây trong bản đầu. | Đúng lựa chọn chỉ lưu trên máy và tránh gửi ảnh có người thật ra ngoài. |
+| Chọn ảnh từ thư viện | Dùng bộ chọn ảnh của hệ điều hành trong app native; trên web dùng bộ chọn tệp của trình duyệt. | Người dùng chỉ cấp quyền với ảnh họ tự chọn. |
+| Lưu ảnh vào album app | Tái sử dụng plugin PhotoKit hiện có trên iOS, thu hẹp quyền sang chỉ thêm ảnh nếu khả thi; tạo phần Android ghi vào `Pictures/Tee's Lab Pro`. | iOS đã có mã tạo album; Android có cách lưu ảnh vào thư mục Pictures riêng. |
+| Lưu thông số và công thức | Lưu cài đặt trên chính thiết bị; sau này có thể thêm xuất/nhập tệp sao lưu thủ công. | Giữ riêng tư, đồng thời có đường khôi phục nếu người dùng đổi điện thoại hoặc xóa dữ liệu app. |
+| Mạng và phát hành | Đóng gói tài nguyên cần thiết để app dùng offline; GitHub Pages chỉ phân phối mã/app, không chứa ảnh người dùng. | App có thể mở từ link web và mã nguồn tĩnh không mang theo ảnh riêng tư. |
 
-## Dữ liệu sẽ được giữ ở đâu
+### Lưu ý quyền riêng tư
 
-- **Bản đầu:** mọi dữ liệu của một người, gồm ảnh đã làm, công thức yêu thích và các sửa đổi trong Quản lý nội dung, ở trong trình duyệt của chính điện thoại đó.
-- **Lần mở đầu:** app luôn có sẵn dữ liệu mẫu bên trong để chạy được ngay, kể cả chưa có mạng.
-- **Khi dùng chung:** Google Sheet là nơi mọi người cùng xem/sửa danh mục và giá; Apps Script làm cầu nối, còn dữ liệu trong trình duyệt là phương án dự phòng khi mạng yếu hoặc lúc mở app lần đầu.
-- **Giới hạn cần biết:** nếu người dùng xoá dữ liệu trình duyệt hoặc đổi điện thoại, các ảnh/lựa chọn chỉ lưu trong trình duyệt có thể mất; trước khi làm tính năng này, app sẽ nhắc người dùng lưu ảnh kết quả vào điện thoại.
+Ảnh sẽ được lưu trong Lab của app và có thể xuất vào album ảnh của thiết bị. Tee's Lab Pro không tải ảnh lên máy chủ hay đồng bộ ảnh. Nếu người dùng bật iCloud Photos hoặc Google Photos ở cấp điện thoại, hệ điều hành/dịch vụ ảnh của họ có thể tự đồng bộ album đó; app không điều khiển cài đặt riêng của các dịch vụ này. Plugin iOS hiện xin quyền đọc/ghi Photos; lượt native sẽ kiểm tra để chỉ xin quyền thêm ảnh khi có thể.
+
+### Nền tảng và công cụ
+
+Repo hiện có Capacitor 7 và dự án iOS, nhưng chưa có thư mục Android. Lượt 0 sẽ kiểm tra Node, Xcode/iOS project, Android Studio/SDK và phiên bản plugin trước khi quyết định có nâng cấp Capacitor hay không; không nâng phiên bản lớn chỉ để đổi cho mới. Máy đang làm việc là Windows: có thể dựng web và Android tại đây, còn build/chạy native iOS cần macOS/Xcode hoặc một máy build macOS từ xa.
+
+### Các con số và nội dung thay đổi
+
+Chưa có giá bán hay con số kinh doanh cần sửa thường xuyên; vì vậy bản đầu không làm màn hình quản lý giá/nội dung. ISO mặc định là ISO của film đã chọn nhưng cho chỉnh tay; tốc độ, bù sáng và các thông số chụp được đổi trực tiếp cho từng ảnh. Hồ sơ film và catalog body/lens sẽ được sửa trong dữ liệu ứng dụng rồi phát hành phiên bản mới.
 
 ## Các lượt xây dựng và cách kiểm
 
-### Lượt 0 — Chốt lại tài liệu và bảo vệ phần đang có
+### Lượt 0 — Kiểm kê, giữ cấu hình cần thiết
 
-**Làm gì:** So lại `yeu-cau.md` (khi có) với `dinh-hinh.md`, xem các thay đổi hiện có trong dự án và không ghi đè phần người dùng đang làm.
+**Làm gì:** Đối chiếu app mẫu và repo Pro; giữ lại tài sản có quyền sử dụng, cấu hình Capacitor/iOS, plugin album hiện có; xác định phần mã cũ cần thay, bổ sung Android và sửa `sync-www.mjs` để tạo bundle mới. Rà soát quyền camera/Photos và nội dung mẫu trước khi đưa vào app thương mại.
 
-**Cách kiểm:** Danh sách yêu cầu bản đầu không có điểm mâu thuẫn; những tệp đã có thay đổi được liệt kê trước khi sửa.
+**Cách kiểm:** Có bảng đường dẫn source → `www` → iOS/Android; build script không bỏ sót file; plugin iOS và quyền Photos được ghi nhận; chưa có ảnh người dùng hoặc dữ liệu riêng trong source.
 
-### Lượt 1 — Khung ứng dụng và giao diện máy film
+### Lượt 1 — Quy tắc ảnh và trang tự kiểm
 
-**Làm gì:** Tạo màn hình Bắt đầu, Chụp, Chọn film, Chỉnh ảnh, Kết quả và Ảnh đã làm trong một giao diện điện thoại kiểu máy film.
+**Làm gì:** Tách dữ liệu film và viết bộ xử lý ảnh riêng; lập trang tự kiểm nội bộ dùng ảnh mẫu đã được phép sử dụng để xem ISO mặc định, ISO chỉnh tay, tốc độ/bù sáng, màu film và kích thước khung.
 
-**Cách kiểm:** Mở trên màn hình điện thoại hẹp; các nút chính dễ bấm, không bị che bởi tai thỏ/thanh điều hướng, và đi được qua mọi màn hình bằng dữ liệu mẫu.
+**Cách kiểm:** Chọn film khác nhau cho ra màu khác nhau; ISO của film được chọn làm mặc định nhưng đổi tay được; thông số phơi sáng làm ảnh sáng/tối theo chiều dự kiến; ảnh gốc không bị sửa; ảnh Half Frame có hai ô dọc cạnh nhau đúng khung tổng thể.
 
-### Lượt 2 — Chụp ảnh và chọn ảnh có sẵn
+### Lượt 2 — Camera và thao tác máy film
 
-**Làm gì:** Kết nối nút Chụp với camera, cho đổi camera trước/sau và thêm nút chọn ảnh trong thư viện.
+**Làm gì:** Dựng live viewfinder, chọn body/lens/film, các nút điều khiển, shutter, film advance, âm thanh theo body và phần hẹn giờ trong Advanced.
 
-**Cách kiểm:** Trên điện thoại thật, quyền camera chỉ xuất hiện sau khi bấm Chụp; chụp được ảnh, đổi camera được, chọn được ảnh cũ, và có thông báo dễ hiểu nếu người dùng từ chối quyền.
+**Cách kiểm:** Trên điện thoại, camera chỉ bật sau thao tác mở Camera; khi rời Camera hoặc app xuống nền thì luồng camera dừng; body tự chọn lens tương thích; hẹn giờ chỉ nằm trong phần nâng cao; điều khiển không hỗ trợ vẫn mô phỏng lên ảnh.
 
-### Lượt 3 — Chất film và tạo ảnh kết quả
+### Lượt 3 — Chụp, hướng ảnh và Half Frame
 
-**Làm gì:** Thêm bộ chất film đầu tiên, xem trước ảnh, độ sáng, độ đậm, xem ảnh gốc, hoàn tác và đặt lại.
+**Làm gì:** Chụp ảnh chất lượng đầy đủ, xử lý hướng ảnh, ngày đóng dấu ở góc phải dưới, khung theo body và trạng thái hai lần chụp Half Frame.
 
-**Cách kiểm:** Cùng một ảnh cho kết quả khác nhau khi đổi film; đặt lại trả về đúng ảnh vừa chọn/chụp; ảnh gốc trong thư viện không bị thay đổi.
+**Cách kiểm:** Ảnh ngang không bị xoay thành dọc; ảnh 35mm theo khung body; Half Frame giữ preview bình thường, chụp một khung thì chờ khung thứ hai, chụp khung hai thì ghép hai khung dọc cạnh nhau rồi hiện trong Lab.
 
-### Lượt 4 — Lưu, chia sẻ và ảnh đã làm
+### Lượt 4 — Lab, ảnh Photos và lưu cục bộ
 
-**Làm gì:** Tạo ảnh kết quả để lưu/chia sẻ, lưu lịch sử ảnh đã làm và cho xoá có hỏi lại.
+**Làm gì:** Làm Film Roll/Adjust, danh sách ảnh trên roll, Original/Split, chọn ảnh có sẵn, chỉnh, lưu trong Lab và xuất vào album Tee's Lab Pro trên thiết bị. Tách kho ảnh riêng khỏi dữ liệu ứng dụng để dễ sao lưu thủ công.
 
-**Cách kiểm:** Ảnh lưu mở được trong ứng dụng Ảnh; nút chia sẻ mở đúng bảng chia sẻ của điện thoại; xoá nhầm có cơ hội lấy lại trong thời gian ngắn; lịch sử vẫn còn sau khi đóng và mở lại app.
+**Cách kiểm:** Ảnh mới xuất hiện trong Lab; lưu native tạo ảnh trong album app trên iPhone/Android; ảnh nhập từ thư viện vẫn giữ nguyên bản gốc; không có request gửi ảnh ra mạng; lỗi quyền hoặc hết bộ nhớ hiện hướng xử lý.
 
-### Lượt 5 — Dữ liệu cá nhân, mất mạng và Quản lý nội dung
+### Lượt 5 — Giao diện điện thoại, offline và hoàn thiện quyền
 
-**Làm gì:** Lưu dữ liệu trong trình duyệt, làm app mở được khi không có mạng, thêm trang Quản lý nội dung để sửa các số và danh mục thay đổi.
+**Làm gì:** Tối ưu vùng an toàn màn hình, bố cục gọn, các nút chính, thanh cuộn ẩn nhưng thao tác vẫn dùng được; hoàn thiện Guide, bản tiếng Anh, quyền camera/Photos và offline cache.
 
-**Cách kiểm:** Bật chế độ máy bay rồi mở lại app và làm một ảnh mới; sửa một giá hoặc mô tả trong Quản lý nội dung rồi kiểm tra thay đổi xuất hiện đúng trong app; thử nhiều ảnh để kiểm tra danh sách vẫn phản hồi tốt.
+**Cách kiểm:** Mở ở màn hình điện thoại hẹp và cao, không bị che phần đầu/cuối; nút chụp, Photo, Guide, Lab dùng được; tắt mạng vẫn mở và chỉnh được; vào/rời Camera không để camera chạy nền.
 
-### Lượt 6 — Đưa lên GitHub Pages và nghiệm thu bản đầu
+### Lượt 6 — Tự kiểm và đưa bạn dùng thử
 
-**Làm gì:** Đưa bản đã kiểm lên GitHub Pages, kiểm tra trên điện thoại và chuẩn bị hướng dẫn ngắn cho bạn.
+**Làm gì:** Đi qua các luồng chụp, chọn ảnh, chọn film, chỉnh, Half Frame, lưu album, mất quyền, mất mạng và roll có nhiều ảnh; sau đó gửi bản dùng thử để bạn góp ý.
 
-**Cách kiểm:** Đường dẫn GitHub Pages mở được bằng điện thoại; các luồng chụp, chọn ảnh, chọn film, chỉnh, lưu/chia sẻ đều hoàn thành; không có ảnh mẫu nào bị hiển thị như camera thật.
+**Cách kiểm:** Hoàn thành từng tình huống trên iPhone và Android thật nếu có sẵn; lưu lỗi còn lại vào danh sách rõ ràng; bạn tự chụp thử trước khi chốt phát hành.
+
+### Lượt 7 — Đưa bản web lên mạng
+
+**Làm gì:** Sau khi bạn duyệt bản dùng thử, cập nhật GitHub Pages để mở PWA; chuẩn bị riêng việc build native iOS/Android. Đưa lên Store không nằm trong lượt này.
+
+**Cách kiểm:** Link mở trên điện thoại và chạy luồng chính; mã web công khai không chứa ảnh, token hay dữ liệu người dùng; native build chạy được trên thiết bị mục tiêu.
 
 ## Chưa làm trong bản đầu
 
-- Thu tiền, quảng cáo, đăng nhập, đồng bộ ảnh giữa nhiều điện thoại.
-- Mạng xã hội ảnh, bình luận, theo dõi, in ảnh hoặc bán film/máy ảnh.
-- Video chất film, phơi sáng kép, half-frame và các mô phỏng máy/ống kính phức tạp.
-- Google Sheet và Apps Script, trừ khi bạn xác nhận cần nhiều người cùng quản lý nội dung.
+- Tải ảnh lên máy chủ, đồng bộ đám mây, tài khoản, Google Sheet, Apps Script hoặc GitHub Gist.
+- Thu phí, thuê bao, quảng cáo hoặc thanh toán trong app; phần thương mại sẽ quyết định sau khi bạn dùng thử.
+- Mạng xã hội ảnh, bình luận, in ảnh, video film hoặc bán máy/film.
+- Tự tạo bản sao lưu đám mây; chỉ xem xét sao lưu tệp trên thiết bị ở lượt sau.
+- Đưa native app lên App Store/Google Play trước khi bạn duyệt bản dùng thử và quyết định phát hành.
 
-## Điểm cần bạn xác nhận trước khi bắt đầu
+## Nguồn tham khảo kỹ thuật
 
-1. `yeu-cau.md` hiện chưa có trong dự án; cần bổ sung hoặc xác nhận rằng `dinh-hinh.md` là tài liệu nguồn duy nhất.
-2. Sau khi bạn nói **“bắt đầu”**, tôi sẽ thực hiện lần lượt từ Lượt 0, chưa tự ý thêm tính năng ngoài kế hoạch này.
+- Capacitor Camera: [chụp/chọn ảnh và lưu vào thư viện ảnh](https://capacitorjs.com/docs/v8/apis/camera).
+- MediaTrackConstraints: [các điều khiển camera có thể có và cách khả năng thay đổi theo trình duyệt/thiết bị](https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints).
+- Apple PhotoKit: [tạo album trong Photos](https://developer.apple.com/documentation/photos/phassetcollectionchangerequest).
+- Android MediaStore: [lưu ảnh vào thư mục Pictures riêng](https://developer.android.com/training/data-storage/shared/media).
+- Capacitor: [nền tảng và giới hạn build iOS trên máy không có macOS/Xcode](https://capacitorjs.com/docs/v8/getting-started/faqs).
+
+## Trạng thái phê duyệt
+
+Kế hoạch này giữ các lựa chọn bạn đã duyệt: ảnh chỉ lưu trên thiết bị, Half Frame ghép hai khung cạnh nhau, điều khiển không hỗ trợ được mô phỏng. Lượt 4 đã xây dựng bản dùng thử cục bộ. Bước tiếp theo là tự kiểm theo Lượt 5 trên điện thoại thật; chưa công khai hoặc phát hành bản này.

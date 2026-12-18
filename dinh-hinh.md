@@ -1,93 +1,125 @@
-# Định hình ứng dụng T-Lab Film
+# Định hình Tee's Lab Pro — Bước 2
 
-> **[ĐÃ ĐỔI · Bố cục]** Bản xem trên trình duyệt nay được trình bày như giao diện máy film trên điện thoại, tham khảo T-Lab Film: thanh máy ảnh phía trên, kính ngắm trung tâm, dải điều khiển film và các phần nội dung như những bảng mở ra từ máy.
->
-> Bản để kiểm tra sự hiểu đúng trước khi viết ứng dụng. Bản đầu miễn phí; chưa quyết định cách thu tiền sau này.
+**Trạng thái:** Đã được bạn duyệt.  
+**Ngày:** 10/12/2026  
+**Căn cứ:** yêu cầu đã xác nhận và app tham khảo `D:\Obsidian Vaults\Apps\teelabfilm`.  
 
-## 1. Sơ đồ luồng chạy dữ liệu
+**Lần sửa 1 · ĐÃ ĐỔI:** Half Frame ghép cạnh nhau; ảnh chỉ lưu trên thiết bị; cho phép mô phỏng thông số không được camera điện thoại hỗ trợ trực tiếp.
+
+## 1. Sơ đồ luồng ảnh
 
 ```text
- 📷 Chụp trực tiếp ─┐
-                    ├──> 🎞️ Chọn chất film & cách chụp ───> ✨ Tạo ảnh mang chất film ───> 💾 Lưu / chia sẻ
- 🖼️ Chọn ảnh có sẵn ─┘
+┌───────────────────┐       ┌──────────────────┐
+│ Camera trực tiếp  │       │ Chọn ảnh Photos  │
+└─────────┬─────────┘       └────────┬─────────┘
+          └────────────┬─────────────┘
+                       ↓
+       ┌──────────────────────────────┐
+       │ Chọn body → lens → film      │
+       │ ISO theo film, có thể chỉnh  │
+       └──────────────┬───────────────┘
+                      ↓
+       ┌──────────────────────────────┐
+       │ Chỉnh thông số máy film      │
+       │ Hẹn giờ ở phần nâng cao      │
+       └──────────────┬───────────────┘
+                      ↓
+       ┌──────────────────────────────┐
+       │ Chụp và tạo màu theo film    │
+       └──────────────┬───────────────┘
+                      ↓
+                ┌───────────┐
+                │   Lab     │
+                └─────┬─────┘
+                      ↓
+       ┌──────────────────────────────┐
+       │ Xem / chỉnh / so ảnh gốc     │
+       └──────────────┬───────────────┘
+                      ↓
+       ┌──────────────────────────────┐
+       │ Lưu trong Lab / xuất ra máy  │
+       └──────────────────────────────┘
+
+Half Frame: Chụp khung 1 → chờ khung 2 → chụp khung 2
+            → ghép hai khung dọc khoảng 3:4 cạnh nhau thành ảnh ngang khoảng 3:2 → hiện trong Lab. **[ĐÃ ĐỔI]**
 ```
 
-## 2. Cách ứng dụng chạy
+## 2. Cách luồng chạy
 
-Người dùng bắt đầu theo một trong hai cách: chụp ảnh ngay trong ứng dụng, hoặc chọn một ảnh đã có trong điện thoại. Sau đó họ chọn chất film mong muốn và có thể chỉnh một vài lựa chọn đơn giản để ảnh hợp với ý mình. Ứng dụng tạo một bản ảnh mới mang chất film, còn ảnh gốc vẫn được giữ nguyên. Công việc hoàn thành khi người dùng xem được ảnh kết quả, lưu nó vào điện thoại hoặc chia sẻ đi.
+App mở camera trực tiếp để bạn không phải đi qua ảnh mẫu. Bạn chọn body, lens và film; body gợi ý lens cùng hãng nhưng vẫn cho đổi. ISO tự khớp với cuộn film đang dùng và có thể chỉnh tay. Các vòng chỉnh máy film áp dụng vào ảnh. Nếu điện thoại không hỗ trợ điều khiển camera trực tiếp, app mô phỏng tác động tương ứng lên ảnh. **[ĐÃ ĐỔI · ĐÃ DUYỆT]** Hẹn giờ nằm trong phần nâng cao. Sau chụp, ảnh xuất hiện trong Lab để xem, chỉnh hoặc so với ảnh gốc. Ảnh sẽ được xuất vào Photos/Thư viện ảnh theo khả năng thiết bị.
 
-## 3. Một ca dùng từ đầu đến cuối
+**Half Frame:** preview camera giữ hướng bình thường. Mỗi lần bấm chụp tạo một khung dọc; sau khung thứ hai, app ghép cả hai vào cùng một ảnh rồi đưa vào Lab. Hai khung dọc được đặt cạnh nhau trong ảnh cuối. **[ĐÃ ĐỔI]**
 
-Bạn chưa kể một ca sử dụng cá nhân cụ thể, nên đây là ví dụ minh hoạ dựa đúng vào hướng bạn đã chọn: một người muốn vừa chụp ảnh mới vừa biến ảnh có sẵn thành ảnh film.
+**Hoàn thành một lượt** khi ảnh chụp hoặc ảnh đã chọn xem được trong Lab, có thể chỉnh và có thể lưu/xuất. Ảnh trong Lab chỉ lưu trên thiết bị; không tải lên máy chủ hoặc đồng bộ đám mây. **[ĐÃ ĐỔI]**
 
-Mai đang đi cà phê. Mai mở T-Lab Film, chọn kiểu film mình thích, chụp một tấm ảnh bạn bè và xem ảnh đã có chất film. Mai lưu ảnh đó vào điện thoại. Tối về, Mai chọn một ảnh cũ từ thư viện, chọn lại một chất film khác, xem kết quả rồi chia sẻ. Ở cả hai trường hợp, Mai nhận được ảnh mới có chất film; ảnh gốc không bị thay đổi.
+## 3. Một ca dùng từ đầu tới cuối
 
-## 4. Các màn hình của ứng dụng
+Ngày 10/12/2026 (ngày lập bản định hình), bạn mở Tee’s Lab Pro để chụp **1 ảnh**. Bạn chọn camera, lens và film, chỉnh thông số như máy film, chụp rồi lưu ảnh trong Lab. Quy trình hiện mất khoảng **5 phút**; phần mất công nhất là chỉnh thông số. Đây là ví dụ minh họa theo câu chuyện bạn kể, không phải dữ liệu chụp thực tế.
 
-**[ĐÃ ĐỔI · Bố cục]** Trên trang xem, các màn hình này được đặt trong khung điện thoại kiểu máy film. Phần đầu là thanh trạng thái của máy, phần 1 là kính ngắm; các phần còn lại là các bảng điều khiển có thể đọc liên tiếp bên dưới.
+## 4. Các màn hình
 
 | Màn hình | Mở ra thấy gì | Nút chính |
-|---|---|---|
-| Bắt đầu | Hai lối đi rõ ràng: chụp ảnh hoặc chọn ảnh có sẵn | Chụp ảnh, Chọn ảnh |
-| Chụp ảnh | Khung ngắm, nút chụp, lựa chọn chất film đang dùng | Chụp, Đổi film, Đổi máy ảnh trước/sau, Xem ảnh vừa chụp |
-| Chọn chất film | Các chất film có ảnh xem trước, mô tả ngắn và mục yêu thích | Chọn film, Xem trước, Yêu thích |
-| Chỉnh ảnh | Ảnh trước/sau, các thanh chỉnh vừa đủ và nút quay lại | Xem ảnh gốc, Hoàn tác, Làm lại, Đặt lại |
-| Kết quả | Ảnh đã hoàn thành, thông tin chất film đã chọn | Lưu vào điện thoại, Chia sẻ, Tạo ảnh khác |
-| Ảnh đã làm | Các ảnh người dùng đã tạo trong ứng dụng | Mở lại, Xoá, Chia sẻ |
+| --- | --- | --- |
+| **Camera** | Hình xem trực tiếp; tên body/lens/film; thông số đang dùng; khung giữ hướng bình thường. | Chụp, đổi camera, đổi body/lens/film, mở điều khiển nâng cao, Guide |
+| **Chọn thiết bị** | Danh sách body và lens tương thích; body chọn lens cùng hãng trước. | Chọn body, chọn lens khác, quay lại |
+| **Film Roll** | Các cuộn film, ISO, màu xem trước và gợi ý film. | Chọn film, xem trước, yêu thích (nếu có) |
+| **Điều khiển nâng cao** | Hẹn giờ cùng các nút/chỉnh phụ của máy film. | Bật/tắt hẹn giờ, khóa sáng/lấy nét, xem trước độ sâu nét, chồng ảnh (nếu body hỗ trợ mô phỏng) |
+| **Lab** | Ảnh trong roll, mục Film Roll/Adjust; thông tin body/lens/film; ảnh Half Frame sau khi đủ hai khung. | Sửa, so Original, Split, lưu/xuất, xóa có xác nhận |
+| **Photo** | Bộ chọn ảnh của điện thoại để đưa ảnh có sẵn vào Lab. | Chọn ảnh, hủy |
+| **Guide** | Hướng dẫn nút chụp, ISO, tốc độ, bù sáng và quy trình Half Frame. | Mở mục hướng dẫn, quay lại |
 
-## 5. Chức năng theo giai đoạn
+## 5. Chức năng theo phiên bản
 
 ### Bắt buộc ở phiên bản 1
 
-1. Chụp ảnh trực tiếp bằng camera điện thoại.
-2. Chọn ảnh có sẵn từ thư viện điện thoại.
-3. Chọn một chất film và xem ảnh kết quả.
-4. Chỉnh đơn giản trước khi xuất ảnh: độ sáng và độ đậm chất film.
-5. Lưu ảnh kết quả hoặc chia sẻ từ điện thoại.
+1. **Camera và bộ máy:** mở camera trực tiếp; chọn body/lens/film; âm thanh chụp theo body; nút chụp và lên phim.
+2. **Điều khiển máy film:** ISO tự theo film nhưng chỉnh được; tốc độ màn trập, bù sáng, khóa sáng/lấy nét và điều khiển phù hợp body; hẹn giờ trong phần nâng cao.
+3. **Màu film và khung ảnh:** mô phỏng film chân thực; giữ khung đúng body; Half Frame tạo hai khung dọc khoảng 3:4, ghép cạnh nhau trong Lab. **[ĐÃ ĐỔI]**
+4. **Lab và thư viện ảnh:** xem ảnh trong roll, chỉnh, so Original/Split, chọn ảnh có sẵn, lưu/xuất ra Photos hoặc thư viện ảnh.
+5. **Dùng trên điện thoại:** giao diện tiếng Anh, hỗ trợ iPhone/Android, bố cục gọn; xử lý rõ quyền camera, lưu ảnh và quyền riêng tư.
 
 ### Bổ sung ở phiên bản 2
 
-- Nhiều mẫu máy film, ống kính và chất film hơn.
-- Lưu công thức yêu thích để dùng lại.
-- Khung ảnh, ngày chụp, hiệu ứng hạt và hiệu ứng ánh sáng.
-- Album ảnh đã làm và tìm lại ảnh theo chất film.
-- Chụp hai ảnh chồng lên nhau hoặc ghép hai khung ảnh.
+- Lưu và dùng lại công thức body/lens/film.
+- Thêm mẫu film và hồ sơ màu sau khi kiểm tra chất lượng trên nhiều ảnh.
+- Quản lý roll và tìm/lọc ảnh khi thư viện lớn.
+- Các chức năng thương mại sau khi bạn quyết định mô hình Pro.
 
 ### Làm sau
 
-- Gói trả phí hoặc mở khoá từng tính năng.
-- Tài khoản để đồng bộ ảnh giữa nhiều điện thoại.
-- Cộng đồng, theo dõi người khác, nhận xét ảnh.
-- In ảnh hoặc đặt mua sản phẩm vật lý.
-- Video mang chất film.
+- Gói Pro/thu phí, tài khoản và thanh toán.
+- Cộng đồng, chia sẻ công khai, bình luận hoặc dịch vụ in ảnh.
+- Mở rộng mô phỏng máy và các chế độ chụp đặc biệt.
 
-## 6. Tình huống hay gặp và cách xử lý
+## 6. Tình huống hay gặp
 
-| Tình huống | Ứng dụng xử lý |
-|---|---|
-| Chọn nhầm chất film hoặc chỉnh sai | Có nút quay lại một bước, làm lại một bước và đặt lại về ban đầu. |
-| Bấm xoá nhầm ảnh đã làm | Hỏi lại trước khi xoá; sau đó cho thời gian ngắn để lấy lại. Ảnh gốc trong điện thoại không bị xoá. |
-| Mất mạng giữa chừng | Các việc chụp, chọn ảnh, chỉnh ảnh và lưu ảnh vẫn hoạt động nếu đã mở ứng dụng. Các nội dung cần tải thêm sẽ báo rõ là chưa thể tải. |
-| Ảnh trong ứng dụng tăng gấp mười lần | Chia ảnh theo thời gian, chỉ hiện từng phần khi cuộn xuống; có tìm kiếm/lọc để người dùng không phải lướt toàn bộ. |
-| Điện thoại không cho dùng camera hoặc thư viện | Giải thích ngắn lý do cần quyền và đưa nút để người dùng bật quyền trong cài đặt điện thoại. |
-| Bộ nhớ điện thoại gần đầy | Báo trước khi lưu và đề nghị người dùng giải phóng dung lượng; không làm mất ảnh gốc. |
+| Tình huống | Cách app xử lý |
+| --- | --- |
+| Từ chối quyền camera | Giải thích camera cần quyền gì và cho mở lại phần xin quyền. |
+| Điện thoại không hỗ trợ một điều khiển thật | Báo rõ giới hạn; dùng hiệu ứng trên ảnh theo lựa chọn bạn đã duyệt. **[ĐÃ ĐỔI]** |
+| Chọn nhầm body, lens hoặc film | Cho đổi lại; không làm mất ảnh đã chụp. |
+| Chỉnh ảnh sai | Có đặt lại và quay về ảnh gốc. |
+| Chụp khung Half Frame đầu tiên rồi rời camera | Giữ trạng thái đang chờ khung thứ hai hoặc cho hủy có xác nhận; chính sách này cần chốt. |
+| Xóa nhầm ảnh | Hỏi lại trước khi xóa; không tự xóa ảnh gốc trong thư viện điện thoại. |
+| Mất mạng | Camera và xử lý ảnh cơ bản tiếp tục hoạt động nếu app đã mở đủ dữ liệu; nội dung chưa tải sẽ báo rõ. |
+| Số ảnh tăng gấp mười | Chia roll theo thời gian, tải từng phần và cho lọc/tìm. |
+| Bộ nhớ gần đầy hoặc lưu thất bại | Báo rõ, giữ ảnh đang chỉnh nếu còn có thể, cho thử lưu lại. |
+| Ảnh có người thật | Ảnh chỉ lưu trên thiết bị; không tải lên máy chủ hoặc đồng bộ đám mây. **[ĐÃ ĐỔI · ĐÃ DUYỆT]** |
 
-## 7. Các giả định chưa được bạn xác nhận
+## 7. Các giả định kỹ thuật cần kiểm tra
 
-- Người dùng đầu tiên là người thích ảnh có chất film, nhưng mức độ hiểu về máy film chưa rõ.
-- Ứng dụng dùng cho một người trên một điện thoại; chưa có phần làm chung hay bảng dữ liệu chung.
-- Tiếng Việt là ngôn ngữ chính; có thể thêm tiếng Anh sau.
-- Người dùng chấp nhận cấp quyền camera và thư viện ảnh.
-- Bản đầu ưu tiên chạy trên iPhone và Android, dùng khi không có mạng cho các việc chính.
-- Ảnh gốc luôn giữ nguyên; ứng dụng chỉ tạo ảnh kết quả mới.
-- Phiên bản 1 miễn phí hoàn toàn; chưa yêu cầu đăng nhập hay thanh toán.
-- Bạn chưa chọn nhóm người dùng đầu tiên trong ba nhóm: người yêu máy film, người thích ảnh film nhanh, hoặc người mới học chụp film.
+1. Khả năng tạo album riêng trong Photos/Thư viện ảnh có thể khác nhau giữa iPhone và Android; cần xác minh khi lập kế hoạch.
+2. Các điều khiển không được camera điện thoại hỗ trợ trực tiếp sẽ được mô phỏng lên ảnh. **[ĐÃ ĐỔI · ĐÃ DUYỆT]**
+3. Nếu người dùng rời Camera sau khung Half Frame đầu tiên, cách giữ hoặc hủy khung chờ sẽ được quyết định ở bước kế hoạch.
+4. Ảnh trong Lab chỉ lưu trên thiết bị; đổi điện thoại không tự đồng bộ roll. **[ĐÃ ĐỔI · ĐÃ DUYỆT]**
+## 8. Những việc app sẽ không làm
 
-## 8. Những việc ứng dụng sẽ không làm
+- Không để camera chạy ẩn sau khi rời màn hình Camera hoặc đóng app.
+- Không hiển thị ảnh mẫu như thể đó là hình camera trực tiếp.
+- Không tải ảnh người dùng lên máy chủ hoặc đồng bộ đám mây. **[ĐÃ ĐỔI · ĐÃ DUYỆT]**
+- Không tự xóa hoặc ghi đè ảnh gốc trong thư viện điện thoại.
+- Chưa thu tiền hoặc yêu cầu tài khoản cho đến khi bạn quyết định mô hình Pro.
 
-- Không thay thế máy ảnh film thật hay quá trình rửa film thật.
-- Không dạy đầy đủ mọi kiến thức nhiếp ảnh ngay trong bản đầu.
-- Không bán film, máy ảnh hoặc dịch vụ in ảnh ở phiên bản 1.
-- Không có mạng xã hội ảnh, theo dõi hay bình luận ở phiên bản 1.
-- Không thu tiền, quảng cáo hoặc bắt tạo tài khoản ở phiên bản 1.
-- Không tự xoá, sửa đè hoặc gửi ảnh gốc của người dùng đi nơi khác.
+**Bước 2 đã được bạn xác nhận. Bước tiếp theo là lập kế hoạch xây dựng; chưa dựng mã ứng dụng.**
+
+

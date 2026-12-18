@@ -29,26 +29,26 @@ export const lenses = [
   {id:'zuiko-38',name:'F.Zuiko 38mm f/1.8',mount:'Olympus Pen F'}
 ];
 export const films = [
-  {id:'portra-400',name:'Kodak Portra 400',iso:400,kind:'Color negative',warm:5,tint:2,saturation:.88,contrast:.92,grain:10,fade:5},
-  {id:'portra-160',name:'Kodak Portra 160',iso:160,kind:'Color negative',warm:3,tint:1,saturation:.84,contrast:.9,grain:6,fade:5},
-  {id:'portra-800',name:'Kodak Portra 800',iso:800,kind:'Color negative',warm:5,tint:2,saturation:.91,contrast:.97,grain:16,fade:2},
-  {id:'gold-200',name:'Kodak Gold 200',iso:200,kind:'Color negative',warm:12,tint:-2,saturation:1.08,contrast:1.06,grain:11,fade:1},
-  {id:'colorplus-200',name:'Kodak ColorPlus 200',iso:200,kind:'Color negative',warm:8,tint:-1,saturation:1.02,contrast:1.03,grain:12,fade:2},
-  {id:'ultramax-400',name:'Kodak UltraMax 400',iso:400,kind:'Color negative',warm:7,tint:-2,saturation:1.12,contrast:1.08,grain:16,fade:0},
-  {id:'ektar-100',name:'Kodak Ektar 100',iso:100,kind:'Color negative',warm:2,tint:0,saturation:1.17,contrast:1.09,grain:5,fade:0},
-  {id:'ektachrome-100',name:'Kodak Ektachrome E100',iso:100,kind:'Color reversal',warm:1,tint:1,saturation:1.03,contrast:1.12,grain:4,fade:0},
-  {id:'tri-x-400',name:'Kodak Tri-X 400',iso:400,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.12,grain:20,fade:0},
-  {id:'pro400h',name:'Fujifilm Pro 400H',iso:400,kind:'Color negative',warm:-1,tint:8,saturation:.82,contrast:.9,grain:10,fade:7},
-  {id:'superia-400',name:'Fujifilm Superia 400',iso:400,kind:'Color negative',warm:-2,tint:3,saturation:1.04,contrast:1.04,grain:14,fade:1},
-  {id:'fujicolor-200',name:'Fujifilm Fujicolor 200',iso:200,kind:'Color negative',warm:-1,tint:2,saturation:.98,contrast:1,grain:8,fade:2},
-  {id:'velvia-50',name:'Fujifilm Velvia 50',iso:50,kind:'Color reversal',warm:1,tint:0,saturation:1.3,contrast:1.18,grain:3,fade:0},
-  {id:'provia-100f',name:'Fujifilm Provia 100F',iso:100,kind:'Color reversal',warm:-1,tint:1,saturation:1.02,contrast:1.08,grain:4,fade:0},
-  {id:'cinestill-800t',name:'CineStill 800T',iso:800,kind:'Color negative',warm:-8,tint:-5,saturation:1.06,contrast:1.06,grain:18,fade:1},
-  {id:'cinestill-400d',name:'CineStill 400D',iso:400,kind:'Color negative',warm:4,tint:1,saturation:1.02,contrast:1.02,grain:11,fade:1},
-  {id:'hp5-400',name:'Ilford HP5 Plus 400',iso:400,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.06,grain:17,fade:3},
-  {id:'delta-100',name:'Ilford Delta 100',iso:100,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.1,grain:7,fade:0},
-  {id:'delta-3200',name:'Ilford Delta 3200',iso:3200,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.16,grain:26,fade:0},
-  {id:'vision3-500t',name:'Kodak Vision3 500T',iso:500,kind:'Color negative',warm:-5,tint:-3,saturation:.91,contrast:.97,grain:12,fade:3}
+  {id:'portra-400',name:'Kodak Portra 400',iso:400,kind:'Color negative',warm:2,tint:0,saturation:.94,contrast:.94,grain:5,fade:0,blackLift:.012,shoulder:.24,matrix:[1.015,.002,-.017,-.003,1.005,-.002,.001,-.004,1.003],shadowTint:[.002,.001,.004],highlightTint:[.009,.004,-.004]},
+  {id:'portra-160',name:'Kodak Portra 160',iso:160,kind:'Color negative',warm:1,tint:0,saturation:.91,contrast:.92,grain:2,fade:0,blackLift:.01,shoulder:.25,matrix:[1.008,.002,-.01,-.002,1.004,-.002,0,-.002,1.002],shadowTint:[.001,.001,.003],highlightTint:[.006,.003,-.003]},
+  {id:'portra-800',name:'Kodak Portra 800',iso:800,kind:'Color negative',warm:2,tint:0,saturation:.96,contrast:.96,grain:9,fade:0,blackLift:.01,shoulder:.22,matrix:[1.014,.002,-.016,-.003,1.004,-.001,0,-.003,1.003],shadowTint:[.002,.001,.004],highlightTint:[.008,.004,-.004]},
+  {id:'gold-200',name:'Kodak Gold 200',iso:200,kind:'Color negative',warm:5,tint:-1,saturation:1.08,contrast:1.04,grain:5,fade:0,blackLift:.004,shoulder:.14,matrix:[1.035,.003,-.025,.004,1.005,-.012,-.008,-.006,1.006],shadowTint:[-.002,.001,.004],highlightTint:[.018,.008,-.008]},
+  {id:'colorplus-200',name:'Kodak ColorPlus 200',iso:200,kind:'Color negative',warm:3,tint:-1,saturation:1.03,contrast:1.025,grain:6,fade:0,blackLift:.003,shoulder:.13,matrix:[1.023,.002,-.018,.002,1.002,-.009,-.005,-.003,1.004],shadowTint:[-.001,.001,.003],highlightTint:[.012,.006,-.006]},
+  {id:'ultramax-400',name:'Kodak UltraMax 400',iso:400,kind:'Color negative',warm:2,tint:-1,saturation:1.1,contrast:1.07,grain:9,fade:0,blackLift:.002,shoulder:.12,matrix:[1.02,.002,-.017,.002,1.003,-.008,-.004,-.004,1.01],shadowTint:[-.003,.001,.006],highlightTint:[.01,.006,-.005]},
+  {id:'ektar-100',name:'Kodak Ektar 100',iso:100,kind:'Color negative',warm:1,tint:0,saturation:1.18,contrast:1.08,grain:1,fade:0,blackLift:0,shoulder:.12,matrix:[1.035,.004,-.026,-.005,1.008,-.003,-.004,-.004,1.012],shadowTint:[-.002,.001,.006],highlightTint:[.005,.003,-.002]},
+  {id:'ektachrome-100',name:'Kodak Ektachrome E100',iso:100,kind:'Color reversal',warm:0,tint:0,saturation:1.06,contrast:1.045,grain:1,fade:0,blackLift:0,shoulder:.06,matrix:[1.008,0,-.008,0,1.004,-.004,-.004,0,1.008],shadowTint:[-.002,0,.004],highlightTint:[.002,.001,-.001]},
+  {id:'tri-x-400',name:'Kodak Tri-X 400',iso:400,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.06,grain:11,fade:0,blackLift:.003,shoulder:.14,bwMix:[.27,.67,.06]},
+  {id:'pro400h',name:'Fujifilm Pro 400H',iso:400,kind:'Color negative',warm:-1,tint:1,saturation:.9,contrast:.91,grain:4,fade:0,blackLift:.016,shoulder:.27,matrix:[1.003,.001,-.004,-.003,1.008,-.005,-.005,.006,1.012],shadowTint:[-.003,.004,.012],highlightTint:[.004,.005,.001]},
+  {id:'superia-400',name:'Fujifilm Superia 400',iso:400,kind:'Color negative',warm:0,tint:0,saturation:1.04,contrast:1.035,grain:6,fade:0,blackLift:.004,shoulder:.16,matrix:[1.012,.002,-.014,.001,1.004,-.005,-.004,.001,1.006],shadowTint:[-.002,.002,.005],highlightTint:[.006,.002,-.002]},
+  {id:'fujicolor-200',name:'Fujifilm Fujicolor 200',iso:200,kind:'Color negative',warm:2,tint:0,saturation:1.01,contrast:1.01,grain:4,fade:0,blackLift:.005,shoulder:.17,matrix:[1.014,.002,-.016,-.002,1.003,-.003,-.003,-.002,1.006],shadowTint:[-.001,.001,.004],highlightTint:[.009,.004,-.003]},
+  {id:'velvia-50',name:'Fujifilm Velvia 50',iso:50,kind:'Color reversal',warm:0,tint:0,saturation:1.23,contrast:1.13,grain:1,fade:0,blackLift:0,shoulder:.045,matrix:[1.035,-.004,-.025,-.008,1.015,-.007,-.015,-.006,1.025],shadowTint:[-.006,-.002,.008],highlightTint:[.002,.002,0]},
+  {id:'provia-100f',name:'Fujifilm Provia 100F',iso:100,kind:'Color reversal',warm:-1,tint:0,saturation:1.045,contrast:1.035,grain:1,fade:0,blackLift:0,shoulder:.08,matrix:[1.008,0,-.008,-.002,1.004,-.002,-.004,0,1.008],shadowTint:[-.002,0,.005],highlightTint:[.001,.002,.003]},
+  {id:'cinestill-800t',name:'CineStill 800T',iso:800,kind:'Color negative',warm:-1,tint:0,saturation:1.015,contrast:1.015,grain:10,fade:0,blackLift:.008,shoulder:.2,halation:.52,matrix:[1.015,.002,-.017,-.004,1.004,.002,-.002,.008,1.018],shadowTint:[-.006,.002,.018],highlightTint:[.014,-.002,-.008]},
+  {id:'cinestill-400d',name:'CineStill 400D',iso:400,kind:'Color negative',warm:1,tint:0,saturation:1.01,contrast:.99,grain:5,fade:0,blackLift:.01,shoulder:.23,halation:.12,matrix:[1.01,.001,-.011,-.002,1.004,-.002,-.001,-.002,1.004],shadowTint:[0,.001,.003],highlightTint:[.006,.003,-.002]},
+  {id:'hp5-400',name:'Ilford HP5 Plus 400',iso:400,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.035,grain:9,fade:0,blackLift:.007,shoulder:.19,bwMix:[.24,.69,.07]},
+  {id:'delta-100',name:'Ilford Delta 100',iso:100,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.055,grain:2,fade:0,blackLift:.002,shoulder:.1,bwMix:[.22,.71,.07]},
+  {id:'delta-3200',name:'Ilford Delta 3200',iso:3200,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.07,grain:17,fade:0,blackLift:.006,shoulder:.11,bwMix:[.24,.68,.08]},
+  {id:'vision3-500t',name:'Kodak Vision3 500T',iso:500,kind:'Color negative',warm:-1,tint:0,saturation:.94,contrast:.93,grain:4,fade:0,blackLift:.012,shoulder:.3,matrix:[1.004,0,-.004,-.003,1.005,-.002,-.004,.005,1.012],shadowTint:[-.004,.002,.01],highlightTint:[.007,.004,-.002]}
 ];
 export const shutters = ['1/4000','1/2000','1/1000','1/500','1/250','1/125','1/60','1/30','1/15','1/8','1/4','1/2','1s','2s','B'];
 export const apertures = ['f/1.4','f/2','f/2.8','f/4','f/5.6','f/8','f/11','f/16','f/22'];

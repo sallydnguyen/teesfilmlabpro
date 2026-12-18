@@ -18,6 +18,52 @@ function sourceCanvas(source, width, height, ratio, orientation='landscape', zoo
   return canvas;
 }
 function contrastFor(value){return Math.max(.7,Math.min(1.3,value));}
+const IDENTITY_MATRIX=[1,0,0,0,1,0,0,0,1];
+const clamp01=value=>Math.max(0,Math.min(1,value));
+function applyFilmResponse(ctx,width,height,film,adjust={},sensor='automatic'){
+  const frame=ctx.getImageData(0,0,width,height),pixels=frame.data;
+  const matrix=film.matrix||IDENTITY_MATRIX,shadow=film.shadowTint||[0,0,0],highlight=film.highlightTint||[0,0,0],mix=film.bwMix||[.2126,.7152,.0722];
+  const warmth=Number(film.warm||0)+Number(adjust.warmth||0)+({iphone:-1,samsung:1,pixel:-.5,other:0}[sensor]||0);
+  const tint=Number(film.tint||0)+Number(adjust.tint||0),saturation=film.bw?0:Number(film.saturation??1),blackLift=Number(film.blackLift||0),shoulder=Math.max(0,Number(film.shoulder||0));
+  for(let i=0;i<pixels.length;i+=4){
+    const r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255,luma=.2126*r+.7152*g+.0722*b,shadowWeight=(1-luma)**2,highlightWeight=luma*luma;
+    if(film.bw){
+      const gray=clamp01(r*mix[0]+g*mix[1]+b*mix[2]+blackLift*shadowWeight);
+      const rolled=shoulder&&gray>.72?.72+(gray-.72)/(1+shoulder*(gray-.72)*5):gray;
+      const value=Math.round(clamp01(rolled)*255);pixels[i]=pixels[i+1]=pixels[i+2]=value;continue;
+    }
+    const baseR=r*matrix[0]+g*matrix[1]+b*matrix[2],baseG=r*matrix[3]+g*matrix[4]+b*matrix[5],baseB=r*matrix[6]+g*matrix[7]+b*matrix[8];
+    const warm=warmth*.00055,magenta=tint*.0003;
+    let rr=baseR+warm+magenta+shadow[0]*shadowWeight+highlight[0]*highlightWeight+blackLift*shadowWeight;
+    let gg=baseG-mathSign(tint)*Math.abs(tint)*.00035+shadow[1]*shadowWeight+highlight[1]*highlightWeight+blackLift*shadowWeight;
+    let bb=baseB-warm+magenta+shadow[2]*shadowWeight+highlight[2]*highlightWeight+blackLift*shadowWeight;
+    const mappedLuma=.2126*rr+.7152*gg+.0722*bb;
+    rr=mappedLuma+(rr-mappedLuma)*saturation;gg=mappedLuma+(gg-mappedLuma)*saturation;bb=mappedLuma+(bb-mappedLuma)*saturation;
+    if(shoulder){rr=rr>.72?.72+(rr-.72)/(1+shoulder*(rr-.72)*5):rr;gg=gg>.72?.72+(gg-.72)/(1+shoulder*(gg-.72)*5):gg;bb=bb>.72?.72+(bb-.72)/(1+shoulder*(bb-.72)*5):bb;}
+    pixels[i]=Math.round(clamp01(rr)*255);pixels[i+1]=Math.round(clamp01(gg)*255);pixels[i+2]=Math.round(clamp01(bb)*255);
+  }
+  ctx.putImageData(frame,0,0);
+}
+function mathSign(value){return value<0?-1:1;}
+function addHalation(ctx,width,height,strength){
+  const amount=Math.max(0,Math.min(.65,Number(strength)||0));if(!amount)return;
+  const w=Math.max(1,Math.round(width/12)),h=Math.max(1,Math.round(height/12)),glow=document.createElement('canvas');glow.width=w;glow.height=h;
+  const gctx=glow.getContext('2d',{willReadFrequently:true});gctx.drawImage(ctx.canvas,0,0,w,h);const frame=gctx.getImageData(0,0,w,h),pixels=frame.data;
+  for(let i=0;i<pixels.length;i+=4){const luma=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2],energy=Math.max(0,Math.min(1,(luma-202)/53));pixels[i]=255;pixels[i+1]=72;pixels[i+2]=38;pixels[i+3]=Math.round(energy*255);}
+  gctx.putImageData(frame,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=amount;ctx.filter=`blur(${Math.max(4,Math.min(18,Math.min(width,height)*.008))}px)`;ctx.drawImage(glow,0,0,width,height);ctx.restore();
+}
+export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,adjust={},sensor='automatic'}={}){
+  const sourceWidth=source.videoWidth||source.naturalWidth||source.width,sourceHeight=source.videoHeight||source.naturalHeight||source.height;
+  if(!sourceWidth||!sourceHeight||!film)return;
+  const scale=Math.min(480/sourceWidth,480/sourceHeight,1),width=Math.max(1,Math.round(sourceWidth*scale)),height=Math.max(1,Math.round(sourceHeight*scale));
+  if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
+  const ctx=target.getContext('2d',{alpha:false,willReadFrequently:true});
+  const isoStops=Math.log2(Math.max(25,Number(iso)||film.iso)/film.iso),speed=shutter==='B'?2:String(shutter||'1/125').endsWith('s')?Number(String(shutter).replace('s','')):1/(Number(String(shutter||'1/125').split('/')[1])||125);
+  const speedStops=Math.max(-2.5,Math.min(2.5,Math.log2(Math.max(.0001,speed)/(1/125)))),fNum=Number(String(aperture||'f/2.8').replace('f/',''))||2.8;
+  const apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum))),exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,(Number(ev)+Number(adjust.exposure||0)+isoStops+speedStops+apertureStops)*.42))));
+  ctx.filter=`brightness(${exposure}) contrast(${contrastFor(film.contrast+(Number(adjust.fade)||0)*-.004)})`;
+  ctx.drawImage(source,0,0,width,height);ctx.filter='none';applyFilmResponse(ctx,width,height,film,adjust,sensor);
+}
 export function developFrame(source,{film,iso,shutter,aperture,ev=0,adjust={},sensor="automatic",focalLength=50}){
   const width=source.videoWidth||source.naturalWidth||source.width, height=source.videoHeight||source.naturalHeight||source.height;
   const ratio=3/2;const longEdge=Math.min(2600,Math.max(1400,Math.max(width,height)));
@@ -31,18 +77,18 @@ export function developFrame(source,{film,iso,shutter,aperture,ev=0,adjust={},se
   const apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum)));
   const extraEv=Number(adjust.exposure||0);
   const exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,(ev+extraEv+isoStops+speedStops+apertureStops)*.42))));
-  const sensorWarm={iphone:-1,samsung:1,pixel:-.5,other:0}[sensor]||0;const warmth=(film.warm||0)+(Number(adjust.warmth)||0)+sensorWarm, sat=film.bw?0:Math.max(0,film.saturation*100);
   const contrast=contrastFor(film.contrast+(Number(adjust.fade)||0)*-.004);
-  ctx.filter=`brightness(${exposure}) contrast(${contrast}) saturate(${sat}%) sepia(${Math.max(0,warmth)*.22}%) hue-rotate(${(film.tint||0)*2.1}deg)`;
+  ctx.filter=`brightness(${exposure}) contrast(${contrast})`;
   const original=document.createElement('canvas');original.width=canvas.width;original.height=canvas.height;
   const octx=original.getContext('2d',{alpha:false});octx.drawImage(canvas,0,0);
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(original,0,0);ctx.filter='none';
-  if(warmth<0){ctx.globalAlpha=Math.min(.12,Math.abs(warmth)/250);ctx.fillStyle='#5b91b2';ctx.globalCompositeOperation='soft-light';ctx.fillRect(0,0,outW,outH);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  applyFilmResponse(ctx,outW,outH,film,adjust,sensor);
   const fade=(Number(adjust.fade)||0)/100+(film.fade||0)/100;
   if(fade>0){ctx.globalAlpha=Math.min(.22,fade*.22);ctx.fillStyle='#e3d8c4';ctx.globalCompositeOperation='screen';ctx.fillRect(0,0,outW,outH);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  addHalation(ctx,outW,outH,film.halation);
   const focal=Number(focalLength)||50;const lensFalloff=(focal<35?.045:focal>70?.025:0)+Math.max(0,(3.5-fNum)*.025);const vignette=ctx.createRadialGradient(outW*.5,outH*.46,Math.min(outW,outH)*.25,outW*.5,outH*.5,Math.max(outW,outH)*.72);
-  vignette.addColorStop(.5,'rgba(0,0,0,0)');vignette.addColorStop(1,`rgba(20,12,6,${.18+lensFalloff+(Number(adjust.vignette)||0)*.01})`);ctx.fillStyle=vignette;ctx.fillRect(0,0,outW,outH);
-  addGrain(ctx,outW,outH,Math.max(0,Math.min(35,(film.grain||0)+(Number(adjust.grain)||0)-12)));
+  vignette.addColorStop(.5,'rgba(0,0,0,0)');vignette.addColorStop(1,`rgba(20,12,6,${.035+lensFalloff+(Number(adjust.vignette)||0)*.01})`);ctx.fillStyle=vignette;ctx.fillRect(0,0,outW,outH);
+  addGrain(ctx,outW,outH,Math.max(0,Math.min(35,(film.grain||0)+(Number(adjust.grain)||0))));
   if(Number(adjust.focus)>0)addFocusFalloff(ctx,outW,outH,Number(adjust.focus));
   if(adjust.dateStamp!==false){ctx.save();ctx.font=`bold ${Math.max(15,Math.round(outW*.013))}px monospace`;ctx.textAlign='right';ctx.shadowColor='#0009';ctx.shadowBlur=3;ctx.fillStyle='#ff794f';const d=new Date();const label=`'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`;ctx.fillText(label,outW-24,outH-22);ctx.restore();}
   return canvas;
@@ -66,16 +112,16 @@ function developFrameFromCanvas(input,settings){
 }
 export function halfPortrait(source,settings){
   const film=settings.film;const w=900,h=1200;const canvas=sourceCanvas(source,w,h,3/4,'portrait');const ctx=canvas.getContext('2d',{alpha:false});
-  const sensorWarm={iphone:-1,samsung:1,pixel:-.5,other:0}[settings.sensor]||0;const warmth=(film.warm||0)+(Number(settings.adjust?.warmth)||0)+sensorWarm, sat=film.bw?0:film.saturation*100;
   const isoStops=Math.log2(Math.max(25,Number(settings.iso)||film.iso)/film.iso),shutter=settings.shutter||'1/125';
   const shutterMatch=shutter==='B'?2:shutter.endsWith('s')?Number(shutter.replace('s','')):1/(Number(shutter.split('/')[1])||125);
   const speedStops=Math.max(-2.5,Math.min(2.5,Math.log2(Math.max(.0001,shutterMatch)/(1/125))));
   const fNum=Number(String(settings.aperture||'f/2.8').replace('f/',''))||2.8;
   const apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum)));
   const exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,((Number(settings.ev)||0)+isoStops+speedStops+apertureStops)*.42))));
-  ctx.filter=`brightness(${exposure}) contrast(${film.contrast}) saturate(${sat}%) sepia(${Math.max(0,warmth)*.22}%) hue-rotate(${(film.tint||0)*2.1}deg)`;
+  ctx.filter=`brightness(${exposure}) contrast(${film.contrast})`;
   const copy=document.createElement('canvas');copy.width=w;copy.height=h;copy.getContext('2d').drawImage(canvas,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(copy,0,0);ctx.filter='none';
-  addGrain(ctx,w,h,(film.grain||0));
+  applyFilmResponse(ctx,w,h,film,settings.adjust||{},settings.sensor||'automatic');addHalation(ctx,w,h,film.halation);
+  addGrain(ctx,w,h,Math.max(0,Math.min(35,(film.grain||0)+(Number(settings.adjust?.grain)||0))));
   if(settings.dateStamp!==false){ctx.font='bold 14px monospace';ctx.textAlign='right';ctx.fillStyle='#ff794f';const d=new Date();ctx.fillText(`'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`,w-14,h-16);}
   return canvas;
 }
