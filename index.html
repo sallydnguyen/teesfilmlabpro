@@ -167,6 +167,13 @@
         <div class="photo-import-card"><div class="import-glyph">▧</div><h2>Choose a photo</h2><p>Pick an image from your phone to develop with your selected film stock.</p><button class="primary-button" id="choosePhotoButton">Browse Photos</button><input type="file" accept="image/*" id="photoInput" hidden></div>
         <div class="photo-privacy">Your photos stay on this device. Tee's Lab Pro does not upload them.</div>
       </section>
+      <dialog class="photo-viewer-dialog" id="photoViewerDialog" aria-label="Photo view">
+        <div class="photo-viewer-shell">
+          <header class="photo-viewer-header"><div><strong id="photoViewerTitle">Film photo</strong><small id="photoViewerCounter"></small></div><button class="icon-button" id="photoViewerClose" type="button" aria-label="Close photo view">×</button></header>
+          <div class="photo-viewer-stage"><button class="photo-viewer-nav" id="photoViewerPrev" type="button" aria-label="Previous photo">‹</button><img id="photoViewerImage" alt="Full-size film photo"><button class="photo-viewer-nav" id="photoViewerNext" type="button" aria-label="Next photo">›</button></div>
+          <footer class="photo-viewer-footer"><span id="photoViewerFilm">Film photo</span><div><button id="photoViewerZoomOut" type="button" aria-label="Zoom out">−</button><button id="photoViewerZoomReset" type="button" aria-label="Fit photo">Fit</button><button id="photoViewerZoomIn" type="button" aria-label="Zoom in">+</button></div></footer>
+        </div>
+      </dialog>
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">

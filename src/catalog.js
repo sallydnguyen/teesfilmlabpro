@@ -1,3 +1,5 @@
+import { filmLooks } from './film-profiles.js';
+
 export const bodies = [
   {id:'nikon-fm2',name:'Nikon FM2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'fm2',finder:'slr',metering:'needle'},
   {id:'nikon-f2',name:'Nikon F2',brand:'Nikon',mount:'Nikon F',lens:'nikkor-50-14',sound:'f2',finder:'slr',metering:'needle'},
@@ -28,7 +30,7 @@ export const lenses = [
   {id:'fuji-45',name:'Fujinon 45mm f/4',mount:'Fuji TX'},
   {id:'zuiko-38',name:'F.Zuiko 38mm f/1.8',mount:'Olympus Pen F'}
 ];
-export const films = [
+const filmDefaults = [
   {id:'portra-400',name:'Kodak Portra 400',iso:400,kind:'Color negative',warm:2,tint:0,saturation:.94,contrast:.94,grain:5,fade:0,blackLift:.012,shoulder:.24,matrix:[1.015,.002,-.017,-.003,1.005,-.002,.001,-.004,1.003],shadowTint:[.002,.001,.004],highlightTint:[.009,.004,-.004]},
   {id:'portra-160',name:'Kodak Portra 160',iso:160,kind:'Color negative',warm:1,tint:0,saturation:.91,contrast:.92,grain:2,fade:0,blackLift:.01,shoulder:.25,matrix:[1.008,.002,-.01,-.002,1.004,-.002,0,-.002,1.002],shadowTint:[.001,.001,.003],highlightTint:[.006,.003,-.003]},
   {id:'portra-800',name:'Kodak Portra 800',iso:800,kind:'Color negative',warm:2,tint:0,saturation:.96,contrast:.96,grain:9,fade:0,blackLift:.01,shoulder:.22,matrix:[1.014,.002,-.016,-.003,1.004,-.001,0,-.003,1.003],shadowTint:[.002,.001,.004],highlightTint:[.008,.004,-.004]},
@@ -50,6 +52,10 @@ export const films = [
   {id:'delta-3200',name:'Ilford Delta 3200',iso:3200,kind:'Black & white',bw:true,warm:0,tint:0,saturation:0,contrast:1.07,grain:17,fade:0,blackLift:.006,shoulder:.11,bwMix:[.24,.68,.08]},
   {id:'vision3-500t',name:'Kodak Vision3 500T',iso:500,kind:'Color negative',warm:-1,tint:0,saturation:.94,contrast:.93,grain:4,fade:0,blackLift:.012,shoulder:.3,matrix:[1.004,0,-.004,-.003,1.005,-.002,-.004,.005,1.012],shadowTint:[-.004,.002,.01],highlightTint:[.007,.004,-.002]}
 ];
+export const films = filmDefaults.map(film => {
+  const look = filmLooks[film.id] || {};
+  return {...film,...look,bw:look.isBW??film.bw,bwMix:look.bwWeights||film.bwMix,halation:film.halation??(Number(look.halationBase||0)/100)};
+});
 export const shutters = ['1/4000','1/2000','1/1000','1/500','1/250','1/125','1/60','1/30','1/15','1/8','1/4','1/2','1s','2s','B'];
 export const apertures = ['f/1.4','f/2','f/2.8','f/4','f/5.6','f/8','f/11','f/16','f/22'];
 export const byId = (list,id) => list.find(item => item.id === id) || list[0];

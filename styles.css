@@ -90,4 +90,13 @@
 .viewfinder[data-finder=slr] .finder-reticle [data-reticle=slr]>path:first-of-type,.viewfinder[data-finder=slr] .finder-reticle [data-reticle=slr]>path:nth-of-type(5){display:none}
 .viewfinder[data-finder=medium] .reticle-grid{display:none}
 
+.photo-viewer-dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#050607;color:var(--text);overflow:hidden}
+.photo-viewer-dialog::backdrop{background:#050607}
+.photo-viewer-shell{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(10px + var(--safe-top)) 12px calc(10px + var(--safe-bottom));gap:10px}
+.photo-viewer-header,.photo-viewer-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.photo-viewer-header>div{display:flex;flex-direction:column;gap:3px;min-width:0}.photo-viewer-header strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.photo-viewer-header small,.photo-viewer-footer>span{color:var(--muted);font-size:11px}
+.photo-viewer-stage{position:relative;min-height:0;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;justify-items:center;gap:5px;overflow:hidden}
+.photo-viewer-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:5px;box-shadow:0 12px 36px #000b;transform:scale(1);transition:transform .15s ease}
+.photo-viewer-nav,.photo-viewer-footer button{width:32px;height:36px;border:1px solid var(--line);border-radius:10px;background:#171c23e8;color:var(--text);font-size:20px;font-weight:700}.photo-viewer-nav:disabled{opacity:.25}.photo-viewer-footer>div{display:flex;gap:5px}.photo-viewer-footer button{height:32px;font-size:15px}
+
 [hidden]{display:none!important}@media(max-width:430px){.topbar{gap:8px;padding-left:10px;padding-right:10px}.brand{min-width:0;gap:7px}.brand-logo{width:32px;height:32px}.brand-wordmark{font-size:22px}.auto-pill{font-size:9px;padding:4px 6px;white-space:nowrap}.guide-button{width:32px;height:32px;flex:0 0 32px}.gear-row select,.controls-row select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.controls-row input[type=range]{min-width:0}.bottom-nav{padding-left:5px;padding-right:5px}}

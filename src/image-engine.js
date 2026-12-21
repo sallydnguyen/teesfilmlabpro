@@ -21,24 +21,29 @@ let previewGrainTile=null;
 function applyFilmResponse(ctx,width,height,film,adjust={},sensor='automatic'){
   const frame=ctx.getImageData(0,0,width,height),pixels=frame.data;
   const matrix=film.matrix||IDENTITY_MATRIX,shadow=film.shadowTint||[0,0,0],highlight=film.highlightTint||[0,0,0],mix=film.bwMix||[.2126,.7152,.0722];
-  const matrixStrength=Number(film.lookStrength)||2.25;
+  const mid=film.midTint||[0,0,0],matrixStrength=Number(film.matrixMix??.7),tintStrength=.7;
   const warmth=Number(film.warm||0)+Number(adjust.warmth||0)+({iphone:-1,samsung:1,pixel:-.5,other:0}[sensor]||0);
   const tint=Number(film.tint||0)+Number(adjust.tint||0),saturation=film.bw?0:Number(film.saturation??1),blackLift=Number(film.blackLift||0),shoulder=Math.max(0,Number(film.shoulder||0));
   for(let i=0;i<pixels.length;i+=4){
-    const r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255,luma=.2126*r+.7152*g+.0722*b,shadowWeight=(1-luma)**2,highlightWeight=luma*luma;
+    const r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255,luma=.299*r+.587*g+.114*b,shadowWeight=(1-luma)**2,midWeight=4*luma*(1-luma),highlightWeight=luma*luma;
     if(film.bw){
-      const gray=clamp01(r*mix[0]+g*mix[1]+b*mix[2]+blackLift*shadowWeight);
-      const rolled=shoulder&&gray>.72?.72+(gray-.72)/(1+shoulder*(gray-.72)*5):gray;
-      const value=Math.round(clamp01(rolled)*255);pixels[i]=pixels[i+1]=pixels[i+2]=value;continue;
+      const gray=(r*mix[0]+g*mix[1]+b*mix[2])*255+blackLift*255*shadowWeight;
+      const rr=gray+(shadow[0]*shadowWeight+mid[0]*midWeight+highlight[0]*highlightWeight)*tintStrength;
+      const gg=gray+(shadow[1]*shadowWeight+mid[1]*midWeight+highlight[1]*highlightWeight)*tintStrength;
+      const bb=gray+(shadow[2]*shadowWeight+mid[2]*midWeight+highlight[2]*highlightWeight)*tintStrength;
+      let nr=clamp01(rr/255),ng=clamp01(gg/255),nb=clamp01(bb/255);if(shoulder){if(nr>.72)nr=.72+(nr-.72)/(1+shoulder*(nr-.72)*5);if(ng>.72)ng=.72+(ng-.72)/(1+shoulder*(ng-.72)*5);if(nb>.72)nb=.72+(nb-.72)/(1+shoulder*(nb-.72)*5);}pixels[i]=Math.round(clamp01(nr)*255);pixels[i+1]=Math.round(clamp01(ng)*255);pixels[i+2]=Math.round(clamp01(nb)*255);continue;
     }
-    const mappedR=r*matrix[0]+g*matrix[1]+b*matrix[2],mappedG=r*matrix[3]+g*matrix[4]+b*matrix[5],mappedB=r*matrix[6]+g*matrix[7]+b*matrix[8];
-    const baseR=r+(mappedR-r)*matrixStrength,baseG=g+(mappedG-g)*matrixStrength,baseB=b+(mappedB-b)*matrixStrength;
-    const warm=warmth*.00135,magenta=tint*.0009;
-    let rr=baseR+warm+magenta+shadow[0]*shadowWeight*1.3+highlight[0]*highlightWeight*1.3+blackLift*shadowWeight;
-    let gg=baseG-mathSign(tint)*Math.abs(tint)*.001+shadow[1]*shadowWeight*1.3+highlight[1]*highlightWeight*1.3+blackLift*shadowWeight;
-    let bb=baseB-warm+magenta+shadow[2]*shadowWeight*1.3+highlight[2]*highlightWeight*1.3+blackLift*shadowWeight;
-    const mappedLuma=.2126*rr+.7152*gg+.0722*bb;
-    rr=mappedLuma+(rr-mappedLuma)*saturation;gg=mappedLuma+(gg-mappedLuma)*saturation;bb=mappedLuma+(bb-mappedLuma)*saturation;
+    const inR=r*255,inG=g*255,inB=b*255;
+    const mappedR=inR*matrix[0]+inG*matrix[1]+inB*matrix[2],mappedG=inR*matrix[3]+inG*matrix[4]+inB*matrix[5],mappedB=inR*matrix[6]+inG*matrix[7]+inB*matrix[8];
+    let rr=inR+(mappedR-inR)*matrixStrength,gg=inG+(mappedG-inG)*matrixStrength,bb=inB+(mappedB-inB)*matrixStrength;
+    const lum=clamp01((.299*rr+.587*gg+.114*bb)/255),wS=(1-lum)**2,wM=4*lum*(1-lum),wH=lum*lum;
+    rr+=(shadow[0]*wS+mid[0]*wM+highlight[0]*wH)*tintStrength;gg+=(shadow[1]*wS+mid[1]*wM+highlight[1]*wH)*tintStrength;bb+=(shadow[2]*wS+mid[2]*wM+highlight[2]*wH)*tintStrength;
+    const foliage=film.foliageShift;if(foliage&&gg>rr&&gg>bb){const dominance=Math.min(1,(gg-Math.max(rr,bb))/62);rr+=foliage.rShift*.7*dominance;gg+=foliage.gBoost*.7*dominance;bb+=foliage.bShift*.7*dominance;const gray=.299*rr+.587*gg+.114*bb,scale=1+(foliage.satScale-1)*dominance*.7;rr=gray+(rr-gray)*scale;gg=gray+(gg-gray)*scale;bb=gray+(bb-gray)*scale;}
+    const sky=film.skyShift;if(sky&&bb>rr*1.05&&bb>gg){const dominance=Math.min(1,(bb-Math.max(rr,gg))/68);gg+=sky.cyanBoost*.7*dominance;bb+=sky.bDepth*.7*dominance;}
+    const redShift=Number(film.redHueShift||0)*.7;if(redShift&&rr>gg*1.12&&rr>bb*1.15){const dominance=Math.min(1,(rr-Math.max(gg,bb))/72);gg-=redShift*.65*dominance;bb+=redShift*.85*dominance;}
+    if(film.skinProtect&&inR>inG&&inG>inB&&(inR-inB)>14&&lum>.18&&lum<.88){const skin=Math.max(0,1-Math.abs((inR-inG)-28)/48)*film.skinProtect*.48,warmSkin=Number(film.skinWarmth||0)*.7;rr+=(inR*1.03+warmSkin*.85-rr)*skin;gg+=(inG*.99+warmSkin*.38-gg)*skin;bb+=(inB*.94-warmSkin*.35-bb)*skin;}
+    if(film.saturation!==undefined||film.vibrance){const gray=.299*rr+.587*gg+.114*bb,max=Math.max(rr,gg,bb),min=Math.min(rr,gg,bb),current=Math.min(1,(max-min)/210),hiDesat=lum>.72?(lum-.72)*.42:0,scale=Math.max(0,(1+((Number(film.saturation??1)-1)*.76)+Number(film.vibrance||0)*.7*(1-current*.85))*(1-hiDesat));rr=gray+(rr-gray)*scale;gg=gray+(gg-gray)*scale;bb=gray+(bb-gray)*scale;}
+    const warm=warmth*.00135,magenta=tint*.0009;rr=rr/255+warm+magenta+blackLift*shadowWeight;gg=gg/255-Math.sign(tint)*Math.abs(tint)*.001+blackLift*shadowWeight;bb=bb/255-warm+magenta+blackLift*shadowWeight;
     if(shoulder){rr=rr>.72?.72+(rr-.72)/(1+shoulder*(rr-.72)*5):rr;gg=gg>.72?.72+(gg-.72)/(1+shoulder*(gg-.72)*5):gg;bb=bb>.72?.72+(bb-.72)/(1+shoulder*(bb-.72)*5):bb;}
     pixels[i]=Math.round(clamp01(rr)*255);pixels[i+1]=Math.round(clamp01(gg)*255);pixels[i+2]=Math.round(clamp01(bb)*255);
   }
