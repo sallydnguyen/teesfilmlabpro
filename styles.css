@@ -103,28 +103,32 @@
 
 /* Keep the full camera workflow visible on phones and use a portrait film gate. */
 @media (orientation: portrait) {
-  .camera-screen { gap: 6px; padding: 8px 12px 6px; }
-  .camera-screen > .viewfinder { width: min(100%, calc(66.667dvh - 213px)); flex: 0 1 auto; min-height: 0; max-height: calc(100% - 180px); aspect-ratio: 2 / 3; align-self: center; }
+  .camera-screen { display: grid !important; grid-template-rows: minmax(0, 1fr) auto auto auto auto; align-content: stretch; gap: clamp(4px, .7dvh, 7px); padding: 6px 12px 4px; overflow: hidden; }
+  .camera-screen > .viewfinder { grid-column: 1; grid-row: 1; width: min(100%, calc(66.667dvh - 213px)); flex: none; min-height: 0; max-height: 100%; aspect-ratio: 2 / 3; align-self: center; justify-self: center; }
   .camera-screen > .viewfinder[data-finder="medium"] { width: min(100%, calc(100dvh - 320px)); aspect-ratio: 1 / 1; }
+  .camera-screen > .camera-action-row { grid-column: 1; grid-row: 2; }
+  .camera-screen > .gear-row { grid-column: 1; grid-row: 3; }
+  .camera-screen > .controls-row { grid-column: 1; grid-row: 4; }
+  .camera-screen > .advanced-panel { grid-column: 1; grid-row: 5; max-height: min(24dvh, 170px); overflow-y: auto; }
   .camera-screen > .gear-row, .camera-screen > .controls-row { gap: 6px; }
   .camera-screen > .gear-row select, .camera-screen > .controls-row select { padding: 6px; font-size: 10px; }
   .camera-screen > .camera-action-row { min-height: 58px; }
 }
 
 @media (orientation: portrait) and (max-height: 720px) {
-  .camera-screen { gap: 5px; padding: 6px 10px 4px; }
+  .camera-screen { gap: 5px; padding: 5px 10px 3px; }
   .camera-screen > .viewfinder { width: min(100%, calc(66.667dvh - 200px)); }
   .camera-screen > .camera-action-row { min-height: 54px; }
 }
 
 /* In landscape, place the tall controls beside the 3:2 finder instead of below it. */
 @media (orientation: landscape) and (max-height: 700px) {
-  .camera-screen { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); grid-template-rows: auto auto auto 1fr; align-content: center; gap: 6px; padding: 8px; }
+  .camera-screen { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; gap: 6px; padding: 6px 8px; overflow: hidden; }
   .camera-screen > .viewfinder { grid-column: 1; grid-row: 1 / 5; width: auto; height: min(58dvh, calc(100dvh - 150px)); max-width: 100%; max-height: 100%; min-height: 0; aspect-ratio: 3 / 2; justify-self: center; align-self: center; }
   .camera-screen > .viewfinder[data-finder="medium"] { width: min(100%, 58dvh); height: auto; aspect-ratio: 1 / 1; }
   .camera-screen > .gear-row { grid-column: 2; grid-row: 1; }
   .camera-screen > .controls-row { grid-column: 2; grid-row: 2; }
   .camera-screen > .camera-action-row { grid-column: 2; grid-row: 3; }
-  .camera-screen > .advanced-panel { grid-column: 2; grid-row: 4; }
+  .camera-screen > .advanced-panel { grid-column: 2; grid-row: 4; max-height: 100%; overflow-y: auto; }
   .camera-screen > .gear-row, .camera-screen > .controls-row { gap: 5px; }
 }
