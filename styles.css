@@ -132,3 +132,38 @@
   .camera-screen > .advanced-panel { grid-column: 2; grid-row: 4; max-height: 100%; overflow-y: auto; }
   .camera-screen > .gear-row, .camera-screen > .controls-row { gap: 5px; }
 }
+
+/* App-wide full-screen layout: the shell owns safe areas once, each tab fills main. */
+html, body { min-height: 100%; }
+.app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 0; padding-bottom: var(--safe-bottom); overflow: hidden; }
+.topbar { flex: 0 0 58px; }
+.main-content { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.screen { inset: 0; min-height: 0; overflow: hidden; padding: clamp(7px, 1.1dvh, 11px) clamp(10px, 3vw, 14px); }
+.screen.active { display: flex; flex-direction: column; min-height: 0; }
+.bottom-nav { height: 58px; flex: 0 0 58px; padding: 4px 10px; }
+.nav-button { min-width: 0; }
+
+/* Lab fills the space between its title/tabs and navigation; only its content scrolls. */
+.lab-screen, .photo-screen { gap: clamp(6px, 1dvh, 10px); }
+.lab-pane.active { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.film-strip-heading { flex: 0 0 auto; }
+.photo-grid { align-content: start; }
+.empty-state { margin: auto 0; }
+#adjustPane { gap: 8px; }
+#adjustPane .edit-preview { flex: 0 0 auto; max-height: 34dvh; }
+#adjustPane .adjust-grid { flex: 1 1 auto; min-height: 0; }
+
+/* Photo import becomes a centered full-height surface instead of a short floating card. */
+.photo-screen { overflow: hidden; }
+.photo-screen .section-heading, .photo-screen .photo-privacy { flex: 0 0 auto; }
+.photo-import-card { flex: 1 1 auto; min-height: 0; margin: 0; }
+.photo-privacy { padding: 5px 2px; }
+
+@media (max-height: 700px) and (orientation: portrait) {
+  .topbar { flex-basis: 50px; }
+  .bottom-nav { height: 52px; flex-basis: 52px; }
+  .section-heading { min-height: 34px; }
+  .photo-import-card { padding: 14px; }
+  .photo-import-card .import-glyph { font-size: 32px; }
+  .photo-import-card p { margin: 5px 0 10px; }
+}
