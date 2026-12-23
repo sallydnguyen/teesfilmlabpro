@@ -57,10 +57,10 @@ function addHalation(ctx,width,height,strength){
   for(let i=0;i<pixels.length;i+=4){const luma=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2],energy=Math.max(0,Math.min(1,(luma-202)/53));pixels[i]=255;pixels[i+1]=72;pixels[i+2]=38;pixels[i+3]=Math.round(energy*255);}
   gctx.putImageData(frame,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=amount;ctx.filter=`blur(${Math.max(4,Math.min(18,Math.min(width,height)*.008))}px)`;ctx.drawImage(glow,0,0,width,height);ctx.restore();
 }
-export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,adjust={},sensor='automatic'}={}){
+export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,adjust={},sensor='automatic',maxEdge=360}={}){
   const sourceWidth=source.videoWidth||source.naturalWidth||source.width,sourceHeight=source.videoHeight||source.naturalHeight||source.height;
   if(!sourceWidth||!sourceHeight||!film)return;
-  const scale=Math.min(480/sourceWidth,480/sourceHeight,1),width=Math.max(1,Math.round(sourceWidth*scale)),height=Math.max(1,Math.round(sourceHeight*scale));
+  const edge=Math.max(240,Number(maxEdge)||360),scale=Math.min(edge/sourceWidth,edge/sourceHeight,1),width=Math.max(1,Math.round(sourceWidth*scale)),height=Math.max(1,Math.round(sourceHeight*scale));
   if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
   const ctx=target.getContext('2d',{alpha:false,willReadFrequently:true});
   const isoStops=Math.log2(Math.max(25,Number(iso)||film.iso)/film.iso),speed=shutter==='B'?2:String(shutter||'1/125').endsWith('s')?Number(String(shutter).replace('s','')):1/(Number(String(shutter||'1/125').split('/')[1])||125);
