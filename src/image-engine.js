@@ -57,20 +57,67 @@ function addHalation(ctx,width,height,strength){
   for(let i=0;i<pixels.length;i+=4){const luma=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2],energy=Math.max(0,Math.min(1,(luma-202)/53));pixels[i]=255;pixels[i+1]=72;pixels[i+2]=38;pixels[i+3]=Math.round(energy*255);}
   gctx.putImageData(frame,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=amount;ctx.filter=`blur(${Math.max(4,Math.min(18,Math.min(width,height)*.008))}px)`;ctx.drawImage(glow,0,0,width,height);ctx.restore();
 }
-export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,adjust={},sensor='automatic',maxEdge=360}={}){
-  const sourceWidth=source.videoWidth||source.naturalWidth||source.width,sourceHeight=source.videoHeight||source.naturalHeight||source.height;
-  if(!sourceWidth||!sourceHeight||!film)return;
-  const edge=Math.max(240,Number(maxEdge)||360),scale=Math.min(edge/sourceWidth,edge/sourceHeight,1),width=Math.max(1,Math.round(sourceWidth*scale)),height=Math.max(1,Math.round(sourceHeight*scale));
+let liveGpuState=null;
+function createLiveGpuState(){
+  try{
+    const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+    if(!gl)return null;
+    const vertex=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vertex,`#version 300 es
+      precision highp float;
+      out vec2 vUv;
+      void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.0-1.0,0.0,1.0);}
+    `);gl.compileShader(vertex);if(!gl.getShaderParameter(vertex,gl.COMPILE_STATUS))return null;
+    const fragment=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(fragment,`#version 300 es
+      precision highp float;
+      in vec2 vUv;out vec4 outColor;uniform sampler2D uImage;uniform vec3 uMatrixR;uniform vec3 uMatrixG;uniform vec3 uMatrixB;
+      uniform vec3 uShadow;uniform vec3 uMid;uniform vec3 uHighlight;uniform vec2 uSize;
+      uniform float uMatrixMix;uniform float uWarm;uniform float uTint;uniform float uSaturation;uniform float uExposure;
+      uniform float uBlackLift;uniform float uShoulder;uniform float uGrain;uniform float uVignette;uniform float uBW;
+      uniform vec3 uBwMix;uniform float uBorder;
+      float noise(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      void main(){
+        vec2 uv=vUv;vec3 original=texture(uImage,uv).rgb;vec3 mapped=vec3(dot(original,uMatrixR),dot(original,uMatrixG),dot(original,uMatrixB));
+        vec3 c=mix(original,mapped,uMatrixMix);float y=dot(c,vec3(.299,.587,.114));float ws=(1.0-y)*(1.0-y),wh=y*y,wm=4.0*y*(1.0-y);
+        c+=uShadow*ws+uMid*wm+uHighlight*wh;c.r+=uWarm+uTint;c.g-=uTint*.7;c.b-=uWarm-uTint;
+        float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSaturation);c=mix(c,vec3(dot(c,uBwMix))+uShadow*ws+uMid*wm+uHighlight*wh,uBW);
+        c=(c-.5)*uExposure+.5+uBlackLift*ws;
+        if(uShoulder>0.0)c=mix(c,vec3(.72)+(c-vec3(.72))/(1.0+uShoulder*max(c-vec3(.72),vec3(0.0))*5.0),step(vec3(.72),c));
+        vec2 q=(uv-.5)*vec2(uSize.x/uSize.y,1.0);float edge=smoothstep(.2,.95,length(q));c*=1.0-uVignette*edge;
+        c+=(noise(gl_FragCoord.xy)-.5)*uGrain;
+        if(uBorder>.5){float d=min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y));if(d<.025)c=mix(vec3(.07,.065,.055),c,smoothstep(.018,.025,d));}
+        outColor=vec4(clamp(c,0.0,1.0),1.0);
+      }
+    `);gl.compileShader(fragment);if(!gl.getShaderParameter(fragment,gl.COMPILE_STATUS))return null;
+    const program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    return {canvas,gl,program,texture};
+  }catch{return null;}
+}
+function drawLiveGpu(source,width,height,film,settings,exposure){
+  if(liveGpuState===null)liveGpuState=createLiveGpuState();
+  if(!liveGpuState)return false;
+  const {canvas,gl,program,texture}=liveGpuState;canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);gl.useProgram(program);
+  try{gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);}catch{return false;}
+  const loc=name=>gl.getUniformLocation(program,name),matrix=film.matrix||IDENTITY_MATRIX,shadow=film.shadowTint||[0,0,0],mid=film.midTint||[0,0,0],highlight=film.highlightTint||[0,0,0];
+  gl.uniform1i(loc('uImage'),0);gl.uniform3f(loc('uMatrixR'),matrix[0],matrix[1],matrix[2]);gl.uniform3f(loc('uMatrixG'),matrix[3],matrix[4],matrix[5]);gl.uniform3f(loc('uMatrixB'),matrix[6],matrix[7],matrix[8]);
+  gl.uniform3f(loc('uShadow'),shadow[0]/255,shadow[1]/255,shadow[2]/255);gl.uniform3f(loc('uMid'),mid[0]/255,mid[1]/255,mid[2]/255);gl.uniform3f(loc('uHighlight'),highlight[0]/255,highlight[1]/255,highlight[2]/255);
+  gl.uniform2f(loc('uSize'),width,height);gl.uniform1f(loc('uMatrixMix'),Number(film.matrixMix??.7));gl.uniform1f(loc('uWarm'),(Number(film.warm||0)+Number(settings.adjust?.warmth||0))*.00135);gl.uniform1f(loc('uTint'),Number(film.tint||0)*.0009);
+  gl.uniform1f(loc('uSaturation'),film.bw?0:Number(film.saturation??1));gl.uniform1f(loc('uExposure'),exposure);gl.uniform1f(loc('uBlackLift'),Number(film.blackLift||0));gl.uniform1f(loc('uShoulder'),Math.max(0,Number(film.shoulder||0)));
+  gl.uniform1f(loc('uGrain'),Math.min(.035,Number(film.grain||0)/1400));gl.uniform1f(loc('uVignette'),.18);gl.uniform1f(loc('uBW'),film.bw?1:0);gl.uniform3f(loc('uBwMix'),...(film.bwMix||[.2126,.7152,.0722]));gl.uniform1f(loc('uBorder'),settings.adjust?.frameBorder?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+export function renderLivePreview(source,target,{film,iso,shutter,aperture,ev=0,adjust={},sensor='automatic',maxEdge=480}={}){
+  const sourceWidth=source.videoWidth||source.naturalWidth||source.width,sourceHeight=source.videoHeight||source.naturalHeight||source.height;if(!sourceWidth||!sourceHeight||!film)return false;
+  const edge=Math.max(240,Number(maxEdge)||480),scale=Math.min(edge/sourceWidth,edge/sourceHeight,1),width=Math.max(1,Math.round(sourceWidth*scale)),height=Math.max(1,Math.round(sourceHeight*scale));
   if(target.width!==width||target.height!==height){target.width=width;target.height=height;}
-  const ctx=target.getContext('2d',{alpha:false,willReadFrequently:true});
   const isoStops=Math.log2(Math.max(25,Number(iso)||film.iso)/film.iso),speed=shutter==='B'?2:String(shutter||'1/125').endsWith('s')?Number(String(shutter).replace('s','')):1/(Number(String(shutter||'1/125').split('/')[1])||125);
-  const speedStops=Math.max(-2.5,Math.min(2.5,Math.log2(Math.max(.0001,speed)/(1/125)))),fNum=Number(String(aperture||'f/2.8').replace('f/',''))||2.8;
-  const apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum))),exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,(Number(ev)+Number(adjust.exposure||0)+isoStops+speedStops+apertureStops)*.42))));
-  ctx.filter=`brightness(${exposure}) contrast(${contrastFor(film.contrast+(Number(adjust.fade)||0)*-.004)})`;
-  ctx.drawImage(source,0,0,width,height);ctx.filter='none';applyFilmResponse(ctx,width,height,film,adjust,sensor);
-  applyVignette(ctx,width,height,.18);
-  addPreviewGrain(ctx,width,height,film.grain||0);
-  if(adjust.frameBorder)applyFrameBorder(ctx,width,height);
+  const speedStops=Math.max(-2.5,Math.min(2.5,Math.log2(Math.max(.0001,speed)/(1/125)))),fNum=Number(String(aperture||'f/2.8').replace('f/',''))||2.8,apertureStops=Math.max(-2,Math.min(2,2*Math.log2(2.8/fNum)));
+  const exposure=Math.max(.55,Math.min(1.55,2**Math.max(-1.4,Math.min(1.4,(Number(ev)+Number(adjust.exposure||0)+isoStops+speedStops+apertureStops)*.42))));
+  const gpu=drawLiveGpu(source,width,height,film,{adjust},exposure),ctx=target.getContext('2d',{alpha:false,willReadFrequently:!gpu});
+  if(gpu){ctx.drawImage(liveGpuState.canvas,0,0,width,height);return true;}
+  const fallbackEdge=Math.min(edge,280),fallbackScale=Math.min(fallbackEdge/sourceWidth,fallbackEdge/sourceHeight,1),fw=Math.max(1,Math.round(sourceWidth*fallbackScale)),fh=Math.max(1,Math.round(sourceHeight*fallbackScale));
+  if(target.width!==fw||target.height!==fh){target.width=fw;target.height=fh;}
+  ctx.filter=`brightness(${exposure}) contrast(${contrastFor(film.contrast+(Number(adjust.fade)||0)*-.004)})`;ctx.drawImage(source,0,0,fw,fh);ctx.filter='none';applyFilmResponse(ctx,fw,fh,film,adjust,sensor);applyVignette(ctx,fw,fh,.18);addPreviewGrain(ctx,fw,fh,film.grain||0);if(adjust.frameBorder)applyFrameBorder(ctx,fw,fh);return false;
 }
 function applyVignette(ctx,width,height,amount){
   const gradient=ctx.createRadialGradient(width*.5,height*.46,Math.min(width,height)*.2,width*.5,height*.5,Math.max(width,height)*.72);
