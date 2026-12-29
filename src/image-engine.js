@@ -57,7 +57,7 @@ function addHalation(ctx,width,height,strength){
   for(let i=0;i<pixels.length;i+=4){const luma=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2],energy=Math.max(0,Math.min(1,(luma-202)/53));pixels[i]=255;pixels[i+1]=72;pixels[i+2]=38;pixels[i+3]=Math.round(energy*255);}
   gctx.putImageData(frame,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=amount;ctx.filter=`blur(${Math.max(4,Math.min(18,Math.min(width,height)*.008))}px)`;ctx.drawImage(glow,0,0,width,height);ctx.restore();
 }
-let liveGpuState=null;
+let liveGpuState=undefined;
 function createLiveGpuState(){
   try{
     const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -94,7 +94,7 @@ function createLiveGpuState(){
   }catch{return null;}
 }
 function drawLiveGpu(source,width,height,film,settings,exposure){
-  if(liveGpuState===null)liveGpuState=createLiveGpuState();
+  if(liveGpuState===undefined)liveGpuState=createLiveGpuState()||false;
   if(!liveGpuState)return false;
   const {canvas,gl,program,texture}=liveGpuState;canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);gl.useProgram(program);
   try{gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);}catch{return false;}
