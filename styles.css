@@ -167,3 +167,37 @@ html, body { min-height: 100%; }
   .photo-import-card .import-glyph { font-size: 32px; }
   .photo-import-card p { margin: 5px 0 10px; }
 }
+
+/* Compact full-screen camera with secondary dials in a bottom sheet. */
+.bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.camera-screen{overflow:hidden!important;gap:7px}
+.camera-screen>.viewfinder{order:1;flex:1 1 auto;width:100%;min-height:0;max-height:none;aspect-ratio:3/2}
+.camera-screen>.gear-row{order:2;flex:0 0 auto}
+.camera-screen>.exposure-summary{order:3;flex:0 0 auto}
+.camera-screen>.camera-action-row{order:4;flex:0 0 auto}
+.camera-screen>.advanced-panel{order:5}
+.gear-row select{padding:7px 6px;min-height:36px;font-size:10px}
+.exposure-summary{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center;gap:6px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#171b21,#101419);cursor:pointer}
+.exposure-summary>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.exposure-summary small{font-size:7px;letter-spacing:.09em;color:var(--muted);font-weight:800}
+.exposure-summary b{font-size:11px;color:var(--text);font-variant-numeric:tabular-nums}
+.exposure-summary>i{font-style:normal;color:var(--gold);font-size:9px;white-space:nowrap}
+.dials-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);max-height:min(72dvh,520px);padding:18px 16px calc(16px + var(--safe-bottom));color:var(--text);background:#141920;border:1px solid #37414b;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -16px 55px #0009}
+.dials-dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
+.dials-dialog>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dials-dialog>header small{font-size:9px;letter-spacing:.15em;color:var(--gold);font-weight:800}
+.dials-dialog h2{margin:3px 0 0;font-size:20px}
+.dials-dialog .controls-row{grid-template-columns:1fr;gap:17px;padding:4px 0}
+.dials-dialog .controls-row label{gap:8px}
+.dials-dialog .controls-row label>span{font-size:10px;display:flex;justify-content:space-between}
+.dials-dialog input[type=range]{width:100%;accent-color:var(--gold);height:24px}
+.dials-dialog .controls-row small{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:8px;letter-spacing:.1em}
+.dials-dialog .controls-row small i{height:2px;flex:1;background:linear-gradient(90deg,#778392,var(--gold))}
+.film-strip-heading>div{display:flex;gap:6px;align-items:center}
+.import-photo-button{color:var(--gold);border-color:#755c35}
+#rollPane{flex:1;min-height:0}
+#rollPane.active{display:flex;flex-direction:column}
+#rollPane .photo-grid{overflow:auto;min-height:0;padding-bottom:5px}
+#rollPane .empty-state{margin:auto}
+@media(max-height:700px){.camera-screen{gap:5px}.camera-screen>.viewfinder{min-height:0}.gear-row select{min-height:32px;padding:5px}.camera-action-row{min-height:58px}.exposure-summary{padding:6px 8px}.camera-action-row .shutter-button{width:54px;height:54px}}
+@media(max-width:360px){.exposure-summary{gap:3px;padding:7px}.exposure-summary>i{font-size:8px}.exposure-summary b{font-size:10px}.dials-dialog{padding-left:13px;padding-right:13px}}
